@@ -80,7 +80,7 @@ The pump decision runs on the ESP32, not in the cloud.
 | Live calibration view | 1 reading/s, 10 min per Start, 30 min max | `constants.ts:93-94`, `esp32_firmware.ino:475` |
 | Level calibration table | 2 to 20 points, 0.20–3.25 V, piecewise-linear; else Vmin/Vmax line | `esp32_firmware.ino:444-448` |
 | Level formula | depth from calibration, clamped to 0…tank height; % = depth ÷ tank height × 100 | `esp32_firmware.ino:1816-1924` |
-| pH formula | pH = 7.0 + (V_neutral − V_raw) / slope + offset (firmware defaults 2.50 V, 0.18 V/pH). Tank 1 since 2 Dec 2026: about 1.76 V neutral, 0.08 V/pH, offset 0 (set in the Admin Panel; to confirm there) | `esp32_firmware.ino:1567`, `tanks/1/phNeutralVoltage`, `phSlope` |
+| pH formula | pH = 7.0 + (V_neutral − V_raw) / slope + offset (firmware defaults 2.50 V, 0.18 V/pH). Tank 1 since 2 Dec 2026: 1.775 V neutral, 0.08 V/pH, offset 0 (Admin Panel, confirmed by the team 2 Dec 2026) | `esp32_firmware.ino:1567`, `tanks/1/phNeutralVoltage`, `phSlope` |
 | Night watch | 10 PM–3 AM Philippine time (UTC+8); 5 % drop in 30 min → "Possible Leak or Open Faucet" (danger, push); 3 % total → "Possible Slow Leak" (warning) | `alertEngine.ts evaluateNight()` |
 | Network failover | Ethernet → Wi-Fi on unplug or 3 failed/slow (> 4 s) polls; Ethernet retried every 60 s; Wi-Fi re-joined if no reply in 10 s | `esp32_firmware.ino:140-142,365-368` |
 | Self-restart | no cloud contact for 3 min (doubles to 24 min max), never while pump is ON; ESP32 watchdog 30 s | `esp32_firmware.ino:54,416-417` |
@@ -131,7 +131,7 @@ Record: `docs/test-results/pH_Sensor_Test_2026-12-02.xlsx` (read from the test v
   freely, so the board was fine and the probe had dried out. It was cleaned, re-hydrated and then responded.
 - **Calibration (multimeter on Po / live readings):** pH 7.00 buffer 1.760 V; baking soda 1.65 V; vinegar 2.08 V.
   Slope from both: about 0.08 V/pH (0.085 from baking soda, about 0.076 from vinegar), less than half the
-  0.18 V/pH default, a sign of an aged probe. Saved: neutral about 1.76 V, slope 0.08 V/pH, offset 0.
+  0.18 V/pH default, a sign of an aged probe. Saved (Admin Panel, confirmed): neutral 1.775 V (pH 7.00 buffer, "Use as pH neutral"), slope 0.08 V/pH, offset 0.
 - **Check, 07:29–07:37 PM (dashboard pH, settled value per immersion):**
 
 | Sample | Trials | Readings | Mean | SD |
