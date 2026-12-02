@@ -13,12 +13,12 @@ had been resolved (139 accepted, 7 rejected); none were pending.
 | Chapter | Status | Aligned with System | Aligned with Other Chapters | Open Issues | Last Updated |
 |---|---|---|---|---|---|
 | Front matter (title, TOC, List of Figures/Tables) | 👤 Waiting on Us | ✅ | ✅ (List of Figures entries now match the captions) | 2 (column widths; page numbers + TOC refresh) | 2026-11-26 |
-| Abstract | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
+| Abstract | 👤 Waiting on Us | ✅ | ✅ | 1 (±0.16 pH depends on M-06) | 2026-12-02 |
 | Ch 1 Introduction | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
 | Ch 2 Review of Related Literature and Systems | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
-| Ch 3 Methodology | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
-| Ch 4 Results and Discussion | 👤 Waiting on Us | ✅ | ✅ | 1 (D-01 pH test date) | 2026-11-26 |
-| Ch 5 Summary, Conclusion, Recommendations | 👤 Waiting on Us | ✅ | ✅ | 1 (M-04, after D-01) | 2026-11-26 |
+| Ch 3 Methodology | 👤 Waiting on Us | 🟡 | ✅ | 2 (M-07 instruments, M-08 trimmer wording) | 2026-12-02 |
+| Ch 4 Results and Discussion | 👤 Waiting on Us | 🟡 | ✅ | 2 (D-01 pH test date; M-06 pH recalibration) | 2026-12-02 |
+| Ch 5 Summary, Conclusion, Recommendations | 👤 Waiting on Us | ✅ | ✅ | 2 (M-04 after D-01; 5.1 ±0.16 pH depends on M-06) | 2026-12-02 |
 | References | ✅ Done | n/a | ✅ (every citation listed, every entry cited) | 0 | 2026-11-26 |
 | Appendices | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
 
@@ -79,6 +79,9 @@ Records in `thesis-review/final-check-2026-11-25.md` and `thesis-review/paper-re
 | M-03 | Ch 5, 5.2 [p1688] | "…in all 70 recorded measurements (push notifications were switched off during the test) (the longest was 0.33 seconds)." | Grammar: two parentheses in a row | → "…in all 70 recorded measurements (the longest was 0.33 seconds; push notifications were switched off during the test)." | ✅ Done: accepted in the Doc 26 Nov 2026 (verified) |
 | M-04 | Ch 5, 5.2 [p1689] | "and subject to the results still to be confirmed" | The pH results are reported as final (±0.16 pH) in the Abstract, 4.2.1 and 5.1 | Delete the phrase once D-01 is filled in | Waiting on D-01 |
 | M-05 | List of Figures [p151–p189] | Figure 3.1 "Agile Methodology Cycle…"; 3.12 "Entity-Relationship Diagram (ERD)"; 3.13–3.16 shifted by one | Captions: 3.1 "Iterative and Incremental Agile Methodology Cycle…"; 3.12 Data Model…; 3.13 Data Model of the Realtime Database…; 3.14 Architectural Design; 3.15 Network Design Topology; there is no 3.16 | ✅ Done: plain table accepted 26 Nov 2026; all 36 entries match the captions (verified) |
+| M-06 | Ch 4, 4.2.1.4 pH Sensor Accuracy Evaluation, Table 4.5 (also the Abstract and 5.1, "±0.16 pH") | Certified buffers pH 4.01 / 7.00 / 10.01 at 25 °C read 4.18 / 6.86 / 10.18; mean deviation ±0.16 pH. No date (D-01) | On 2 Dec 2026 the probe had stopped responding; it was re-hydrated and recalibrated (neutral about 1.76 V, slope 0.08 V/pH, was 0.18). So Table 4.5 describes the sensor **before** this recalibration. The team had only a pH 7.00 buffer on 2 Dec; the new check used baking soda, vinegar and distilled water, which have no certified pH (`SYSTEM_FACTS.md` §10) | (1) Keep Table 4.5 only if its record exists (D-01), and re-test with pH 4.01 and 10.01 buffers after the recalibration (D-03); replace the numbers if they change. (2) After the Table 4.5 discussion, add: "After the probe was re-hydrated and recalibrated on 2 December 2026 (neutral point 1.76 V with the pH 7.00 buffer; slope 0.08 V/pH), a repeatability check was run with household solutions. A baking soda solution read pH 8.4 to 8.5 in four trials (mean 8.48), vinegar pH 3.2 to 3.3 in four trials (mean 3.23), and distilled water pH 6.9 to 7.1 (mean 7.0). Each reading settled within about 5 to 15 seconds, and the dashboard raised the Unsafe pH Level alert for both solutions and cleared it after rinsing. Because these solutions have no certified pH value, this check shows repeatability and the correct direction of response, not accuracy." | Proposed: waiting on team approval, D-01 and D-03 |
+| M-07 | Ch 3, Instruments [p1078] | "pH Buffer Solutions (pH 4.01, 7.00 & 10.01): Used to calibrate the pH sensor and verify accuracy…" | 2 Dec 2026 calibration used the pH 7.00 buffer, plus household solutions for the slope and the check | Keep the buffer line if 4.01 / 10.01 were really used (D-01/D-03). Add: "**Household Test Solutions (baking soda solution, white vinegar) and Distilled Water:** Used after the 2 December 2026 recalibration to estimate the pH slope and check the repeatability and direction of the pH readings; distilled water was also used to rinse the probe." | Proposed: waiting on team approval |
+| M-08 | Ch 3, 3.x hardware description of the PH-4502C [p1162] | "a signal conditioning module equipped with potentiometric gain adjustment" | The PH-4502C trimmer next to the BNC socket adjusts the **offset** (output at pH 7); the other only sets the Do limit. The gain (slope) is set in software (`phSlope`) | "equipped with potentiometric gain adjustment" → "equipped with a potentiometric offset adjustment (the slope is set in the Admin Panel)" | Proposed: waiting on team approval |
 
 ## D. Manual Intervention Needed (with solutions)
 
@@ -94,6 +97,7 @@ Records in `thesis-review/final-check-2026-11-25.md` and `thesis-review/paper-re
 | ID | Chapter/Section | Data needed | How to collect it (instrument, respondents, procedure) | Where it goes in the paper | Placeholder tag |
 |---|---|---|---|---|---|
 | D-01 | Ch 4, 4.2.1 [p1092] | Date of the pH accuracy test | From the pH test record sheet (`thesis-review/pH_Sensor_Test_Record.xlsx`) or the team's notes / photo timestamps | Replace the placeholder; then remove the phrase in M-04 | `[NEEDS DATA: date of the pH accuracy test]` (already in the Doc) |
+| D-03 | Ch 4, 4.2.1.4, Table 4.5 (M-06) | Readings of the recalibrated sensor in pH 4.01 and pH 10.01 buffers (and pH 7.00 again), and the calibration values shown in Admin Panel → Calibration → Tank 1 | Buy pH 4.01 / 10.01 buffer powder sachets; rinse the probe with distilled water, 1–2 min per buffer, read the dashboard pH and the live pH voltage, 3 trials each; note the temperature and date | Table 4.5 (replace the numbers if they differ) and the slope in 3.x | `[NEEDS DATA: pH 4.01 / 10.01 buffer readings after the 2 Dec 2026 recalibration]` (not yet in the Doc) |
 | D-02 | Appendix A, question 16 [p1807–p1808] | The real answer to "Do you think students, faculty, and staff should also have limited access to water supply information…" (it was a copy of the answer to question 17) | Supplied by the team on 26 Nov 2026 | ✅ Done: accepted in the Doc 26 Nov 2026 (verified; the copied text is gone) | none |
 
 ## F. Sources Needed / Verified
@@ -125,3 +129,4 @@ All 37 references were checked on 26 Nov 2026. ✅ = DOI registered or URL loads
 | 2026-11-26 | (paper only) List of Figures rebuilt as a plain table (MI-01, M-05) | Front matter | Suggested; column widths and page numbers left to the team |
 | 2026-11-26 | (paper only) MI-02 checked | Ch 3 figures | Figures 3.7, 3.8, 3.9, 3.13, 3.14 in the Doc are already the redrawn versions from `b50ce69` |
 | 2026-11-26 | (paper only) List of Figures table accepted | Front matter | Verified in the Doc; column widths and page numbers still to do |
+| 2026-12-02 | `d58f092` pH test results (xlsx); pH probe re-hydrated and recalibrated (about 1.76 V, 0.08 V/pH; Admin Panel values, no code change) | 4.2.1.4 / Table 4.5, Abstract, 5.1 (M-06); Ch 3 instruments (M-07) and PH-4502C description (M-08) | Proposed only; `SYSTEM_FACTS.md` §10 and `docs/Methodology.md` 3.2 updated. Table 4.5 kept until D-01 / D-03 |

@@ -168,6 +168,13 @@ $$\text{pH} = 7.0 + \left( \frac{V_{neutral} - V_{raw}}{\text{Slope}} \right) + 
   - Neutral Voltage (`phNeutralVoltage`): `2.50 V` (reading at pH 7.00 buffer)
   - Slope Sensitivity (`phSlope`): `0.18 V/pH`
   - pH Offset (`phOffset`): `0.00`
+* **Tank 1 (since 2 Dec 2026):** neutral about `1.76 V` (pH 7.00 buffer, via "Use as pH neutral"), slope `0.08 V/pH`
+  (estimated from baking soda, 1.65 V, and vinegar, 2.08 V; a pH 4.01 buffer would give it exactly:
+  slope = (V₄ − V₇) / 3), offset `0`. The probe had dried out and was re-hydrated first.
+* **Module trimmer:** the PH-4502C trimmer next to the BNC socket sets the offset (Po at pH 7). Keep Po at pH 7 low
+  enough that the most acidic sample stays below the 3.25 V fault limit (Po rises by the slope per pH unit in acid).
+  The second trimmer only sets the Do limit output, which the system does not use.
+* Repeatability check (baking soda, vinegar, distilled water): `docs/test-results/pH_Sensor_Test_2026-12-02.xlsx`.
 
 ### 3.3 Live Sensor Readings for Calibration
 The Admin Panel (Sensor Calibration, `LiveCalibrationPanel.tsx`) replaces the USB Serial Monitor:

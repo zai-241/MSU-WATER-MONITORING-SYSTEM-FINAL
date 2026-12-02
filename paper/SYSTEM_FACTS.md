@@ -27,7 +27,7 @@ Update it in the same commit as any change to firmware, rules, worker, web app o
 | Microcontroller | ESP32 Dev Module (ESP32-WROOM-32, dual-core 240 MHz), one per tank | `docs/SRS.md`, `esp32_firmware.ino` |
 | Level sensor | Submersible hydrostatic (pressure) level sensor, 4–20 mA → HW-685 current-to-voltage module → GPIO 35 | `docs/Level_Sensor_Zero_Span_Calibration.md:7`, `esp32_firmware.ino:161` |
 | Level input filter | RC filter + 100 kΩ pull-down on GPIO 35 (built on Tank 1, 20 Nov 2026) | `docs/Level_Sensor_RC_Filter_Wiring.md` |
-| pH sensor | PH-4502C analog pH module → GPIO 34 | `esp32_firmware.ino:160`, `docs/Methodology.md` |
+| pH sensor | PH-4502C analog pH module → GPIO 34 (pins To, Do, Po, G, G, V+; only Po is used). Two trimmers: the one next to the BNC socket sets the pH offset (Po at pH 7); the other (W103) only sets the Do limit and is not used. Probe re-hydrated 2 Dec 2026 after it stopped responding | `esp32_firmware.ino:160`, `docs/Methodology.md` 3.2 |
 | Pump | Relay module on GPIO 32 (HIGH = ON, LOW at boot) switching a small refill pump on the drum. Does **not** control MSU's real reservoir pumps | `esp32_firmware.ino:158-159` (`PUMP_RELAY_ENABLED 1`) |
 | Network | W5500 Ethernet over SPI (SCK 18, MISO 19, MOSI 23, CS 5, INT 4, RST 14) primary; ESP32 Wi-Fi hot-standby backup | `esp32_firmware.ino:88-95` |
 | Tanks in software | Tanks 1–4 built in; any ID 1–999 can be added; no limit | `constants.ts:35,42` |
@@ -80,7 +80,7 @@ The pump decision runs on the ESP32, not in the cloud.
 | Live calibration view | 1 reading/s, 10 min per Start, 30 min max | `constants.ts:93-94`, `esp32_firmware.ino:475` |
 | Level calibration table | 2 to 20 points, 0.20–3.25 V, piecewise-linear; else Vmin/Vmax line | `esp32_firmware.ino:444-448` |
 | Level formula | depth from calibration, clamped to 0…tank height; % = depth ÷ tank height × 100 | `esp32_firmware.ino:1816-1924` |
-| pH formula | pH = 7.0 + (V_neutral − V_raw) / slope + offset (defaults 2.50 V, 0.18 V/pH) | `esp32_firmware.ino:1567` |
+| pH formula | pH = 7.0 + (V_neutral − V_raw) / slope + offset (firmware defaults 2.50 V, 0.18 V/pH). Tank 1 since 2 Dec 2026: about 1.76 V neutral, 0.08 V/pH, offset 0 (set in the Admin Panel; to confirm there) | `esp32_firmware.ino:1567`, `tanks/1/phNeutralVoltage`, `phSlope` |
 | Night watch | 10 PM–3 AM Philippine time (UTC+8); 5 % drop in 30 min → "Possible Leak or Open Faucet" (danger, push); 3 % total → "Possible Slow Leak" (warning) | `alertEngine.ts evaluateNight()` |
 | Network failover | Ethernet → Wi-Fi on unplug or 3 failed/slow (> 4 s) polls; Ethernet retried every 60 s; Wi-Fi re-joined if no reply in 10 s | `esp32_firmware.ino:140-142,365-368` |
 | Self-restart | no cloud contact for 3 min (doubles to 24 min max), never while pump is ON; ESP32 watchdog 30 s | `esp32_firmware.ino:54,416-417` |
@@ -120,3 +120,29 @@ Device role: one account per ESP32, writes only its own tank.
 - Orange Pi or any second controller: **not used**.
 - Firmware with the 0.20 V limit and the stored dry-run fault (`d1c4af6`): committed; on 25 Nov it was not yet uploaded to Tank 1 and the 0.20 V database rules were not deployed (**to confirm**).
 - `docs/SRS.md` and `docs/System_Overview.md` still show some old values (e.g. 0.05 V level limit); the code above wins.
+
+## 10. Measured results added after 26 Nov 2026
+
+### pH recalibration and repeatability check (Tank 1, 2 Dec 2026)
+
+Record: `docs/test-results/pH_Sensor_Test_2026-12-02.xlsx` (read from the test video, one dashboard reading every 5 s).
+
+- **Before the test:** Po stayed at 2.39 V in every liquid. With the BNC input shorted, the offset trimmer moved Po
+  freely, so the board was fine and the probe had dried out. It was cleaned, re-hydrated and then responded.
+- **Calibration (multimeter on Po / live readings):** pH 7.00 buffer 1.760 V; baking soda 1.65 V; vinegar 2.08 V.
+  Slope from both: about 0.08 V/pH (0.085 from baking soda, about 0.076 from vinegar), less than half the
+  0.18 V/pH default, a sign of an aged probe. Saved: neutral about 1.76 V, slope 0.08 V/pH, offset 0.
+- **Check, 07:29–07:37 PM (dashboard pH, settled value per immersion):**
+
+| Sample | Trials | Readings | Mean | SD |
+|---|---|---|---|---|
+| Baking soda | 4 | 8.5, 8.5, 8.5, 8.4 | 8.48 | 0.05 |
+| Vinegar | 4 | 3.3, 3.2, 3.2, 3.2 | 3.23 | 0.05 |
+| Distilled water | 3 (1 excluded: not rinsed) | 7.1, 6.9, 7.0 | 7.0 | 0.1 |
+
+- Final value reached about 5–15 s after immersion; distilled water took about 40 s to return to 7.0 after vinegar.
+- "pH level is unsafe" alerts fired for baking soda (8.53) and vinegar (3.15–3.2); "returned to safe zone" after rinsing (6.67, 6.78).
+- **Limits:** baking soda and vinegar have no certified pH, so this shows repeatability and correct direction, **not
+  accuracy**. Only a pH 7.00 buffer was used; no pH 4.01 or 10.01 buffer reading exists after this recalibration.
+  Tap water was only a rinse (no steady reading).
+
