@@ -145,4 +145,6 @@ Record: `docs/test-results/pH_Sensor_Test_2026-12-02.xlsx` (read from the test v
 - **Limits:** baking soda and vinegar have no certified pH, so this shows repeatability and correct direction, **not
   accuracy**. Only a pH 7.00 buffer was used; no pH 4.01 or 10.01 buffer reading exists after this recalibration.
   Tap water was only a rinse (no steady reading).
+- **In the paper (M-09, suggested 2 Dec 2026):** this test replaces the earlier certified-buffer Table 4.5; reported as
+  "deviated by at most 0.18 pH from the typical pH of the test solutions" (target ≤ ±0.50 pH).
 
