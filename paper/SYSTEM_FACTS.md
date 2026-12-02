@@ -72,6 +72,7 @@ The pump decision runs on the ESP32, not in the cloud.
 | History sample | every 10 min (also during faults, flagged) | `esp32_firmware.ino:2527` |
 | Pump anti-chatter | 30 s minimum OFF time | `esp32_firmware.ino:245` |
 | Dry-run guard | stop if level has not risen 3 % in 10 min, or after 60 min; fault kept in flash (NVS) until a manual ON | `esp32_firmware.ino:255-257`, `savePumpFault()` |
+| Manual OFF hold | after a manual OFF, Auto mode does not restart the pump (even at the low threshold) until the next manual ON or a pump-mode change; kept in flash; first blocked start logs a WARNING (since 2 Dec 2026, all sketches; must be uploaded) | `pumpManualHold`, `savePumpHold()` |
 | Pump settings after a restart | maintenance (all/this tank), Pump System, Auto/Manual and thresholds kept in flash; a restart without internet uses the last ones seen; none saved yet = no automatic start until Firebase is read (since 2 Dec 2026, all sketches; must be uploaded) | `loadPumpSettings()`, `savePumpSettingsIfChanged()` |
 | Local alert validation | 5 s to raise, 5 s to recover, 60 s cooldown | `esp32_firmware.ino:569-571` |
 | Duplicate log suppression | 5 min for an entry identical to the previous one | `esp32_firmware.ino:605` |

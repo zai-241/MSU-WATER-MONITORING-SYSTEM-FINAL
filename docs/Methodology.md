@@ -201,6 +201,10 @@ Pump control is executed deterministically on Core 1 by `processAutomaticPumpCon
 1. **Low-Level Refill Trigger**:
    - When water level falls to $\le \text{lowLevelThreshold}$ (default **15%**), the pump is **started** automatically.
    - **Anti-Chatter Cooldown**: Must satisfy `now - lastPumpStopTime >= 30,000 ms` (`PUMP_MIN_OFF_TIME = 30s`) before starting, preventing relay rapid-cycling.
+   - **Manual OFF hold** (2 Dec 2026, all sketches): after an operator turns the pump OFF from the dashboard, Auto mode
+     does not start it again, even at the low threshold, until the next manual ON or a change of pump mode
+     (`pumpManualHold`, kept in flash in the NVS namespace `pump` with the dry-run fault). The first blocked start logs a
+     WARNING. Before, Auto mode restarted the pump 30 s after a manual OFF at low water.
 2. **Overflow Shutoff Protection**:
    - When water level reaches $\ge \text{overflowThreshold}$ (default **95%**), the pump is **stopped** immediately.
 3. **Safety Interlocks**:

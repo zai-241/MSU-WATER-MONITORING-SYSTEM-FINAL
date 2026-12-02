@@ -261,6 +261,14 @@ int pumpRiseRefLevel = 0;         // the level at that time
 String pumpFaultReason = "";      // "" | "no-rise" | "max-run" (tanks/{id}/pumpFault)
 bool pumpFaultRestored = false;   // a fault was loaded from flash at boot
 
+// Manual OFF hold: after an operator turns the pump OFF from the dashboard, Auto
+// mode does not start it again (not even at the low threshold) until the next
+// manual ON or a change of pump mode. Kept in flash with the fault, so a restart
+// does not undo it. Before, Auto mode restarted the pump 30 s after a manual OFF
+// at low water.
+bool pumpManualHold = false;
+bool pumpHoldLogged = false; // the blocked auto start was logged once
+
 // The dry-run fault is kept in flash (NVS namespace "pump"), written only when it
 // is set or cleared, so a restart (for example by the cloud watchdog while the
 // internet is down) or a power cut keeps blocking automatic starts. Only a
@@ -273,10 +281,20 @@ void savePumpFault() {
   }
 }
 
+void savePumpHold() {
+  Preferences prefs;
+  if (prefs.begin("pump", false)) {
+    prefs.putBool("hold", pumpManualHold);
+    prefs.end();
+  }
+  pumpHoldLogged = false;
+}
+
 void loadPumpFault() {
   Preferences prefs;
   if (prefs.begin("pump", false)) {
     String saved = prefs.getString("fault", "");
+    pumpManualHold = prefs.getBool("hold", false);
     prefs.end();
     if (saved == "no-rise" || saved == "max-run") {
       pumpFaultReason = saved;
@@ -2599,7 +2617,17 @@ void processAutomaticPumpControl() {
 
   // Automatic start when level falls to lowLevelThreshold or below
   if (!currentPumpState && (levelPercent <= (int)lowLevelThreshold)) {
-    if (pumpFaultReason.length() > 0) {
+    if (pumpManualHold) {
+      if (!pumpHoldLogged) {
+        pumpHoldLogged = true;
+        logSystemEvent("Pump Controller",
+                       "Automatic refill not started at " + String(levelPercent) +
+                           "%: the pump was turned OFF from the dashboard. Turn "
+                           "it ON from the dashboard (or change the pump mode) "
+                           "to resume.",
+                       LEVEL_WARNING);
+      }
+    } else if (pumpFaultReason.length() > 0) {
       DEBUG_PRINTF("[Pump] Auto-start blocked: pump fault \"%s\" (turn the pump "
                    "ON from the dashboard to clear it)\n",
                    pumpFaultReason.c_str());
@@ -2969,6 +2997,10 @@ void networkTask(void *pvParameters) {
                 currentPumpState = true;
                 notePumpStarted(lvlPct);
                 lastSentPumpState = true;
+                if (pumpManualHold) {
+                  pumpManualHold = false; // a manual ON ends the hold
+                  savePumpHold();
+                }
                 logSystemEvent(
                     "Pump Controller",
                     "Manual pump ON command accepted. Water level: " +
@@ -2991,10 +3023,14 @@ void networkTask(void *pvParameters) {
                 currentPumpState = false;
                 lastSentPumpState = false;
                 lastPumpStopTime = millis();
+                pumpManualHold = true;
+                savePumpHold();
                 logSystemEvent(
                     "Pump Controller",
                     "Manual pump OFF command accepted. Water level: " +
-                        String(stabilizedWaterLevelPercent) + "%",
+                        String(stabilizedWaterLevelPercent) +
+                        "%. Automatic refill stays off until the pump is "
+                        "turned ON from the dashboard or the pump mode changes.",
                     LEVEL_INFO);
                 acknowledgePumpCommand("accepted");
               }
@@ -3179,6 +3215,10 @@ void networkTask(void *pvParameters) {
                          pumpManualMode ? "MANUAL" : "AUTO");
           } else if (newManualMode != pumpManualMode) {
             pumpManualMode = newManualMode;
+            if (pumpManualHold) {
+              pumpManualHold = false; // a mode change ends the manual OFF hold
+              savePumpHold();
+            }
             logSystemEvent("Pump Controller",
                            String("Pump mode changed to ") +
                                (pumpManualMode ? "MANUAL" : "AUTO"),
