@@ -153,3 +153,4 @@ All 37 references were checked on 26 Nov 2026. ✅ = DOI registered or URL loads
 | 2026-12-02 | (paper only) M-13 survey date and mm/dd/yyyy dates | Abstract, Ch 3, Ch 4, Ch 5, Appendices | Suggested; APA references and title page left as they are |
 | 2026-12-02 | (paper only) M-13 redone as Month day, year (mm/dd/yyyy version rejected) | Abstract, Ch 3, Ch 4, Ch 5, Appendices | Suggested |
 | 2026-12-02 | (paper only) M-13 accepted | Abstract, Ch 3, Ch 4, Ch 5, Appendices | Verified |
+| 2026-12-02 | (paper only) Page numbers re-checked against the team's second PDF (147 pages) after their own edits | Front matter | All 158 list entries still match the headings and captions; 20 page numbers changed (4.2.2.5 onward, Ch 5, References, Appendices; Figures 4.5, 4.7–4.9), suggested. PDF also confirmed the three lists now sit within the margins (72–539 pt) and the heading numbers are gone |
