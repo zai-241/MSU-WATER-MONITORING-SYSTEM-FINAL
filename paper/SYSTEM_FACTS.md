@@ -72,6 +72,7 @@ The pump decision runs on the ESP32, not in the cloud.
 | History sample | every 10 min (also during faults, flagged) | `esp32_firmware.ino:2527` |
 | Pump anti-chatter | 30 s minimum OFF time | `esp32_firmware.ino:245` |
 | Dry-run guard | stop if level has not risen 3 % in 10 min, or after 60 min; fault kept in flash (NVS) until a manual ON | `esp32_firmware.ino:255-257`, `savePumpFault()` |
+| Pump settings after a restart | maintenance (all/this tank), Pump System, Auto/Manual and thresholds kept in flash; a restart without internet uses the last ones seen; none saved yet = no automatic start until Firebase is read (since 2 Dec 2026, all sketches; must be uploaded) | `loadPumpSettings()`, `savePumpSettingsIfChanged()` |
 | Local alert validation | 5 s to raise, 5 s to recover, 60 s cooldown | `esp32_firmware.ino:569-571` |
 | Duplicate log suppression | 5 min for an entry identical to the previous one | `esp32_firmware.ino:605` |
 | Controller offline | 30 s without updates (admin can change) | `alertEngine.ts:22` |
@@ -118,7 +119,7 @@ Device role: one account per ESP32, writes only its own tank.
 - Firebase certificate check on the ESP32: **not done** (`setInsecure()`; traffic still encrypted).
 - Push notifications go to every registered device, not filtered by role or tank.
 - Orange Pi or any second controller: **not used**.
-- Firmware with the 0.20 V limit and the stored dry-run fault (`d1c4af6`): committed; on 25 Nov it was not yet uploaded to Tank 1 and the 0.20 V database rules were not deployed (**to confirm**).
+- Firmware with the 0.20 V limit and the stored dry-run fault (`d1c4af6`): uploaded to Tank 1 by the team (reported 2 Dec 2026). The 2 Dec 2026 fixes (saved pump settings, escaped log text, calibration checks) still need uploading to Tank 1. 0.20 V database rules deployed: **to confirm**.
 - `docs/SRS.md` and `docs/System_Overview.md` still show some old values (e.g. 0.05 V level limit); the code above wins.
 
 ## 10. Measured results added after 26 Nov 2026

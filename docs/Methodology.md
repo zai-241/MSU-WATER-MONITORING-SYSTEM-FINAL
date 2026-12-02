@@ -225,6 +225,19 @@ Pump control is executed deterministically on Core 1 by `processAutomaticPumpCon
      set `PUMP_MAX_RUN_MS` to about 1.5 times that.
    - The guard also bounds the cloud watchdog's "never restart while the pump is ON" rule (4.2): a pump can no longer
      run for hours with no internet.
+5. **Settings kept across restarts** (added 2 Dec 2026, all sketches):
+   - The dashboard settings the pump logic depends on (maintenance for all tanks and for this tank, Pump System, Auto or
+     Manual mode, and the low, overflow and pH thresholds in use) are saved in the ESP32's flash (NVS namespace
+     `pumpcfg`, `savePumpSettingsIfChanged()`), only when one of them changes and only after both `tanks/{id}` and
+     `/config` have been read since boot.
+   - At boot they are loaded first (`loadPumpSettings()`), so after a restart without internet the controller follows the
+     last settings it saw, not the built-in defaults. Before this, a restart with the internet down could auto-start the
+     pump at 15 % even with maintenance on, the Pump System off or Manual mode set.
+   - If nothing has been saved yet (first boot after this firmware), there is no automatic start until both have been
+     read from Firebase. The safety stops (overflow, faulty level sensor, dry-run guard) always apply.
+   - The log upload escapes quotes in the text (`jsonEscape()`); before, the two pump-fault logs that quote the fault
+     name were rejected by Firebase and lost. Calibration values that would break the formulas are ignored: a tank
+     height of 0.05 m or less (or over 100 m), a pH slope of 0 or less, a pH neutral voltage outside 0–3.3 V.
 
 ### 4.2 Network Failover & Resilience
 1. **Dual-Interface Failover**:

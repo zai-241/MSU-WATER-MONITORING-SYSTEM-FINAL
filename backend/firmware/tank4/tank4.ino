@@ -552,6 +552,74 @@ bool pumpDemoMode = true;
 bool pumpManualMode = false;
 bool pumpModeLoaded = false; // false until the first /config read sets the mode
 
+// Dashboard pump settings kept in flash (NVS namespace "pumpcfg"): maintenance
+// (all tanks and this tank), Pump System, pump mode and the thresholds in use.
+// After a restart, for example a power cut while the internet is down, the
+// controller uses the last settings it saw instead of the defaults, so it does
+// not start the pump while the dashboard has maintenance on, the Pump System
+// off or Manual mode set. Until the settings are known (saved earlier, or read
+// from Firebase since this boot) there is no automatic start; the safety stops
+// still apply. Written only when a value changes.
+bool pumpSettingsKnown = false; // saved settings loaded, or both polls read
+bool tankPollReadOnce = false;  // tanks/{TANK_ID} read since boot
+bool configReadOnce = false;    // /config read since boot
+String savedPumpSettings = "";  // what flash holds now
+
+String pumpSettingsSnapshot() {
+  return String(maintenanceMode ? 1 : 0) + "," +
+         String(tankMaintenanceMode ? 1 : 0) + "," +
+         String(pumpDemoMode ? 1 : 0) + "," + String(pumpManualMode ? 1 : 0) +
+         "," + String(lowLevelThreshold, 1) + "," +
+         String(overflowThreshold, 1) + "," + String(minPh, 2) + "," +
+         String(maxPh, 2);
+}
+
+void loadPumpSettings() {
+  Preferences prefs;
+  if (!prefs.begin("pumpcfg", true)) // read-only; fails if never saved
+    return;
+  if (prefs.getBool("known", false)) {
+    maintenanceMode = prefs.getBool("maint", false);
+    tankMaintenanceMode = prefs.getBool("tmaint", false);
+    pumpDemoMode = prefs.getBool("demo", true);
+    pumpManualMode = prefs.getBool("manual", false);
+    // Saved as the shared values; the first polls set shared and own again.
+    sharedLowLevelThreshold = prefs.getFloat("low", 15.0);
+    sharedOverflowThreshold = prefs.getFloat("high", 95.0);
+    sharedMinPh = prefs.getFloat("phmin", 6.5);
+    sharedMaxPh = prefs.getFloat("phmax", 8.5);
+    applyThresholds();
+    pumpSettingsKnown = true;
+    savedPumpSettings = pumpSettingsSnapshot();
+  }
+  prefs.end();
+}
+
+// Called after each poll: once both tanks/{TANK_ID} and /config have been read
+// since boot, the settings are known, and they are saved if they changed.
+void savePumpSettingsIfChanged() {
+  if (!tankPollReadOnce || !configReadOnce)
+    return;
+  pumpSettingsKnown = true;
+  String snap = pumpSettingsSnapshot();
+  if (snap == savedPumpSettings)
+    return;
+  Preferences prefs;
+  if (prefs.begin("pumpcfg", false)) {
+    prefs.putBool("maint", maintenanceMode);
+    prefs.putBool("tmaint", tankMaintenanceMode);
+    prefs.putBool("demo", pumpDemoMode);
+    prefs.putBool("manual", pumpManualMode);
+    prefs.putFloat("low", lowLevelThreshold);
+    prefs.putFloat("high", overflowThreshold);
+    prefs.putFloat("phmin", minPh);
+    prefs.putFloat("phmax", maxPh);
+    prefs.putBool("known", true);
+    prefs.end();
+    savedPumpSettings = snap;
+  }
+}
+
 SystemAlert lowLevelAlert = {"Low Water Level", STATE_NORMAL, 0, 0, 0, false};
 SystemAlert highLevelAlert = {"High Water Level", STATE_NORMAL, 0, 0, 0, false};
 SystemAlert phAlert = {"Unsafe pH Level", STATE_NORMAL, 0, 0, 0, false};
@@ -925,6 +993,32 @@ void flushRamLogBuffer() {
 // Logging System (Firebase)
 // NOTE: never call this from a WiFi/ETH event callback (it does HTTPS).
 // ==========================================
+// Escapes text for a JSON string value. Log details can contain quotes (for
+// example 'Pump fault "no-rise"'); unescaped, Firebase rejects the whole log as
+// invalid JSON and it is lost.
+String jsonEscape(const String &text) {
+  String out;
+  out.reserve(text.length() + 8);
+  for (unsigned int i = 0; i < text.length(); i++) {
+    char c = text[i];
+    if (c == '"' || c == '\\') {
+      out += '\\';
+      out += c;
+    } else if (c == '\n') {
+      out += "\\n";
+    } else if (c == '\r') {
+      out += "\\r";
+    } else if (c == '\t') {
+      out += "\\t";
+    } else if ((unsigned char)c < 0x20) {
+      out += ' ';
+    } else {
+      out += c;
+    }
+  }
+  return out;
+}
+
 void logSystemEvent(String action, String details, LogLevel level) {
   if (shouldSuppressLog(action, details)) {
     DEBUG_PRINTF("[SUPPRESSED DUPLICATE LOG] Action: %s, Details: %s\n",
@@ -947,9 +1041,10 @@ void logSystemEvent(String action, String details, LogLevel level) {
 
   jsonPayload = "{";
   jsonPayload += "\"id\":\"" + dummyId + "\",";
-  jsonPayload += "\"action\":\"" + action + "\",";
+  jsonPayload += "\"action\":\"" + jsonEscape(action) + "\",";
   jsonPayload +=
-      "\"details\":\"" + details + " (Local Time: " + getTimeString() + ")\",";
+      "\"details\":\"" + jsonEscape(details) + " (Local Time: " +
+      getTimeString() + ")\",";
   jsonPayload += "\"performedBy\":\"ESP32 System\",";
   jsonPayload += "\"tankId\":\"" + String(TANK_ID) + "\",";
   jsonPayload += "\"logLevel\":\"" + getLogLevelStr(level) + "\",";
@@ -2475,6 +2570,12 @@ void processAutomaticPumpControl() {
     }
   }
 
+  // No automatic start until the dashboard settings are known (see
+  // loadPumpSettings()); the stops above still apply.
+  if (!pumpSettingsKnown) {
+    return;
+  }
+
   // Manual pump mode: no automatic start; only operator commands turn it on.
   if (pumpManualMode) {
     return;
@@ -2897,7 +2998,7 @@ void networkTask(void *pvParameters) {
           }
           if (hasKeyInJson(payload, "tankHeight")) {
             float val = getFloatFromJson(payload, "tankHeight");
-            if (val != -999.0)
+            if (val > 0.05 && val <= 100.0) // 0 or below would divide by zero
               tankHeight = val;
           }
           if (hasKeyInJson(payload, "levelOffset")) {
@@ -2907,12 +3008,12 @@ void networkTask(void *pvParameters) {
           }
           if (hasKeyInJson(payload, "phNeutralVoltage")) {
             float val = getFloatFromJson(payload, "phNeutralVoltage");
-            if (val != -999.0)
+            if (val > 0.0 && val < 3.3) // inside the ADC range
               phNeutralVoltage = val;
           }
           if (hasKeyInJson(payload, "phSlope")) {
             float val = getFloatFromJson(payload, "phSlope");
-            if (val != -999.0)
+            if (val > 0.001) // 0 or below would break the pH formula
               phSlope = val;
           }
           if (hasKeyInJson(payload, "phOffset")) {
@@ -2986,6 +3087,7 @@ void networkTask(void *pvParameters) {
                                (tankMaintenanceMode ? "enabled" : "disabled"),
                            LEVEL_INFO);
           }
+          tankPollReadOnce = true;
         } else {
           commandClient.stop();
           firebaseConnected = false;
@@ -3015,6 +3117,7 @@ void networkTask(void *pvParameters) {
         }
 
         if (configResponseCode >= 200 && configResponseCode < 300) {
+          configReadOnce = true;
           String configPayload = httpConfig.getString();
           configPayload.trim();
 
@@ -3076,6 +3179,7 @@ void networkTask(void *pvParameters) {
               maxPh);
         }
         httpConfig.end();
+        savePumpSettingsIfChanged();
       }
 
       unsigned long pollDuration = millis() - pollStartTime;
@@ -3348,6 +3452,12 @@ void setup() {
 
   // Dry-run pump fault from before this restart (kept in flash)
   loadPumpFault();
+  // Dashboard pump settings from before this restart (kept in flash)
+  loadPumpSettings();
+  Serial.println(pumpSettingsKnown
+                     ? "[Pump] Using the pump settings saved before the restart."
+                     : "[Pump] No saved pump settings: no automatic start until "
+                       "Firebase is read.");
   if (pumpFaultRestored)
     Serial.println("[Pump] Dry-run fault \"" + pumpFaultReason +
                    "\" kept from before the restart: automatic starts stay "
