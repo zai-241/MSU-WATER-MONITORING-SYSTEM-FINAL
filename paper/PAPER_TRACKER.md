@@ -12,7 +12,7 @@ had been resolved (139 accepted, 7 rejected); none were pending.
 
 | Chapter | Status | Aligned with System | Aligned with Other Chapters | Open Issues | Last Updated |
 |---|---|---|---|---|---|
-| Front matter (title, TOC, List of Figures/Tables) | 👤 Waiting on Us | ✅ | ✅ (List of Figures entries now match the captions) | 1 (accept the MI-05 heading-number removal) | 2026-12-02 |
+| Front matter (title, TOC, List of Figures/Tables) | 👤 Waiting on Us | ✅ | ✅ (List of Figures entries now match the captions) | 1 (decide: front-matter footers print 2/6/8, contents list says ii/vi/viii) | 2026-12-02 |
 | Abstract | ✅ Done | ✅ | ✅ | 0 | 2026-12-02 |
 | Ch 1 Introduction | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
 | Ch 2 Review of Related Literature and Systems | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
@@ -95,7 +95,7 @@ Records in `thesis-review/final-check-2026-11-25.md` and `thesis-review/paper-re
 | MI-02 | Ch 3 Figures 3.7, 3.8, 3.9, 3.13, 3.14 | Were the 25 Nov redrawn images swapped in? | — | ✅ **Done (checked 26 Nov 2026):** the images in the Doc were downloaded and compared with `docs/diagrams/images/` and `thesis-review/figures-2026-11-25/`. All five match the new versions (calibration table, `levelCalPoints`, relay and pump photos); 3.14 is byte-identical to the 25 Nov file | — |
 | MI-03 | Tank 1 hardware | The paper will describe the 0.20 V limit and the stored dry-run fault; on 25 Nov the new firmware was not on the Tank 1 ESP32 and the 0.20 V database rules were not deployed | Needs the physical board and the Firebase login | Upload `backend/firmware/esp32_firmware.ino` over USB (ESP32 core 3.x), then `npx firebase deploy --only database,firestore` | High |
 | MI-04 | Signatures / approval sheet | Not checked here | Requires signatures | Collect adviser, panel and dean signatures on the approval sheet before submission | Medium |
-| MI-05 | Front matter / chapter headings | The PDF shows list numbers before the Heading 1 titles ("1 ABSTRACT", "2 LIST OF FIGURES", "3 LIST OF TABLES", "5 Chapter 1" … "11 Appendices"): they are in a numbered list (`kix.list.78`) | — | Team asked to remove them: list numbering removed from all 10 Heading 1 titles and their list indent reset to 0, suggested in the Doc 2 Dec 2026 (verified). Accept, then check the headings in print preview | Medium |
+| MI-05 | Front matter / chapter headings | The PDF shows list numbers before the Heading 1 titles ("1 ABSTRACT", "2 LIST OF FIGURES", "3 LIST OF TABLES", "5 Chapter 1" … "11 Appendices"): they are in a numbered list (`kix.list.78`) | — | Team asked to remove them: list numbering removed from all 10 Heading 1 titles and their list indent reset to 0, accepted 2 Dec 2026 (verified: no Heading 1 is in a list) | ✅ Done |
 
 ## E. Human Data Needed
 
@@ -147,3 +147,4 @@ All 37 references were checked on 26 Nov 2026. ✅ = DOI registered or URL loads
 | 2026-12-02 | (paper only) M-11 accepted | Front matter | Verified. Only page numbers remain (MI-01) |
 | 2026-12-02 | (paper only) M-12 page numbers from the team's PDF | Front matter | Suggested; also noticed numbered Heading 1 titles (MI-05) |
 | 2026-12-02 | (paper only) M-12 accepted; MI-05 heading numbers removal suggested | Front matter, Chapter 1–5, References and Appendices headings | Formatting only; page numbering unaffected |
+| 2026-12-02 | (paper only) MI-05 accepted | Heading 1 titles | Verified, 0 pending suggestions |
