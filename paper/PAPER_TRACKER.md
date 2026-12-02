@@ -148,3 +148,4 @@ All 37 references were checked on 26 Nov 2026. ✅ = DOI registered or URL loads
 | 2026-12-02 | (paper only) M-12 page numbers from the team's PDF | Front matter | Suggested; also noticed numbered Heading 1 titles (MI-05) |
 | 2026-12-02 | (paper only) M-12 accepted; MI-05 heading numbers removal suggested | Front matter, Chapter 1–5, References and Appendices headings | Formatting only; page numbering unaffected |
 | 2026-12-02 | (paper only) MI-05 accepted | Heading 1 titles | Verified, 0 pending suggestions |
+| 2026-12-02 | (paper only) List of Figures / List of Tables rebuilt again to remove a 0.5 in table indent left from the numbered headings; TOC entries un-bolded | Front matter | Suggested and accepted; column widths set directly and one extra empty line after each list removed (team asked for the fix). Verified |
