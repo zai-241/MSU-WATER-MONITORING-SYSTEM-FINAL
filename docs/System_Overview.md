@@ -83,8 +83,10 @@ MSU-WATER-MONITORING-SYSTEM/
 │   │   ├── database.rules.json # Realtime Database security rules
 │   │   └── firestore.rules     # Cloud Firestore security rules
 │   └── firmware/               # ESP32 edge microcontroller source code
-│       ├── esp32_firmware.ino  # FreeRTOS dual-core C++ Arduino firmware
-│       ├── secrets.h           # Device Wi-Fi and Firebase credentials (untracked)
+│       ├── esp32_firmware/     # Tank 1 sketch to open: esp32_firmware.ino + tabs a01_pins … a10_tasks_setup
+│       ├── tank2/ … tank4/     # Same sketch for Tanks 2–4 (only TANK_ID differs)
+│       ├── *.ino               # Copy of the Tank 1 tabs (a test keeps it identical)
+│       ├── secrets.h           # Device Wi-Fi and Firebase credentials, one per sketch folder (untracked)
 │       └── secrets.example.h   # Credentials template
 ├── mobile/                     # Cross-platform mobile project
 │   ├── android/                # Capacitor Android native project files
@@ -139,10 +141,10 @@ MSU-WATER-MONITORING-SYSTEM/
    ```
 
 ### 3.3 Flashing the ESP32 Node
-1. Open `backend/firmware/esp32_firmware.ino` in the Arduino IDE.
+1. Open `backend/firmware/esp32_firmware/esp32_firmware.ino` in the Arduino IDE (its tabs open with it; Tanks 2–4: `tank2/` … `tank4/`).
 2. In the Arduino Boards Manager, ensure **esp32 by Espressif Systems** (v2.x or v3.x) is installed.
 3. **Firmware Dependencies**: The firmware uses native ESP32 core libraries (`WiFi`, `WiFiClientSecure`, `HTTPClient`, `ETH`, `esp_task_wdt`, `FreeRTOS`). **No third-party libraries** (such as Mobizt Firebase, ArduinoJson, or ESP32Servo) are required, preserving heap for TLS operations.
-4. Copy `backend/firmware/secrets.example.h` to `backend/firmware/secrets.h` and configure your credentials:
+4. In the sketch folder you upload from (e.g. `backend/firmware/esp32_firmware/`), copy `secrets.example.h` to `secrets.h` and configure your credentials:
    ```cpp
    #define WIFI_SSID "Your_WiFi_SSID"
    #define WIFI_PASSWORD "Your_WiFi_Password"

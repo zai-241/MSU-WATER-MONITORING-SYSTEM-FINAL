@@ -56,7 +56,7 @@ This is the one current list. `docs/Code_Cleanup.md` is fully done, and the "Sti
   `npm run firmware:new-tank` (they copy Tank 4). Those tanks always auto-start at the low threshold.
   *Fix:* port the `pumpMode` block to the Tank 4 sketch and copy it to Tanks 2–3 before their controllers are installed.
 - [ ] **A4 ESP32 does not check Firebase's certificate (low).** `client.setInsecure()`
-  (`backend/firmware/esp32_firmware.ino:561`, same in the other sketches). Traffic is still encrypted.
+  (`a07_firebase.ino:104` in every sketch folder). Traffic is still encrypted.
   *Fix (optional):* pin the Google root CA with `setCACert()`. Be ready to explain it to the panel otherwise.
 - [x] **A5 `Reports.tsx` keeps growing (Q1, cleanup).** *Fixed 2026-11-21:* the chart, table, summary, CSV, signal
   and pH-category calculations moved to `frontend/src/lib/reportCalculations.ts` (unit-tested in

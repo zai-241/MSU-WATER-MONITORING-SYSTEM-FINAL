@@ -59,7 +59,7 @@ averaging (16 samples), median filter (5 samples), spike filter and 2 % deadband
 
 ### 1.1 Does the firmware flag an unplugged sensor? (checked in the code and on Tank 1)
 
-`processLevelSensor()` in `backend/firmware/esp32_firmware.ino` treats a level reading as invalid when **any**
+`processLevelSensor()` in `a04_sensors.ino` (`backend/firmware/esp32_firmware/`) treats a level reading as invalid when **any**
 of these is true, and raises a **level sensor fault** after it stays invalid for **10 s**
 (`SENSOR_FAULT_TIMEOUT = 10000`):
 

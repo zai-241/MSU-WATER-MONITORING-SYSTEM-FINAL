@@ -1,6 +1,8 @@
 # System Fact Sheet (source of truth for the paper)
 
 Built 26 Nov 2026 from the code at commit `d1c4af6` (main). Every line names the file that proves it.
+Firmware references (`aNN_*.ino:line`, `esp32_firmware.ino:line`) point at Tank 1's sketch tabs in `backend/firmware/esp32_firmware/`
+(the same files sit in `backend/firmware/`); the firmware was split into tabs in `6c21c3e` (4 Dec 2026, no behavior change).
 `CLAUDE.md` is the fuller system map; this sheet is the short list the paper is checked against.
 Update it in the same commit as any change to firmware, rules, worker, web app or app (Paper Sync Rule).
 
@@ -24,12 +26,12 @@ Update it in the same commit as any change to firmware, rules, worker, web app o
 
 | Part | Detail | Proof |
 |---|---|---|
-| Microcontroller | ESP32 Dev Module (ESP32-WROOM-32, dual-core 240 MHz), one per tank | `docs/SRS.md`, `esp32_firmware.ino` |
-| Level sensor | Submersible hydrostatic (pressure) level sensor, 4–20 mA → HW-685 current-to-voltage module → GPIO 35 | `docs/Level_Sensor_Zero_Span_Calibration.md:7`, `esp32_firmware.ino:161` |
+| Microcontroller | ESP32 Dev Module (ESP32-WROOM-32, dual-core 240 MHz), one per tank | `docs/SRS.md`, `backend/firmware/esp32_firmware/` |
+| Level sensor | Submersible hydrostatic (pressure) level sensor, 4–20 mA → HW-685 current-to-voltage module → GPIO 35 | `docs/Level_Sensor_Zero_Span_Calibration.md:7`, `a01_pins.ino:36` |
 | Level input filter | RC filter + 100 kΩ pull-down on GPIO 35 (built on Tank 1, 20 Nov 2026) | `docs/Level_Sensor_RC_Filter_Wiring.md` |
-| pH sensor | PH-4502C analog pH module → GPIO 34 | `esp32_firmware.ino:160`, `docs/Methodology.md` |
-| Pump | Relay module on GPIO 32 (HIGH = ON, LOW at boot) switching a small refill pump on the drum. Does **not** control MSU's real reservoir pumps | `esp32_firmware.ino:158-159` (`PUMP_RELAY_ENABLED 1`) |
-| Network | W5500 Ethernet over SPI (SCK 18, MISO 19, MOSI 23, CS 5, INT 4, RST 14) primary; ESP32 Wi-Fi hot-standby backup | `esp32_firmware.ino:88-95` |
+| pH sensor | PH-4502C analog pH module → GPIO 34 | `a01_pins.ino:35`, `docs/Methodology.md` |
+| Pump | Relay module on GPIO 32 (HIGH = ON, LOW at boot) switching a small refill pump on the drum. Does **not** control MSU's real reservoir pumps | `a01_pins.ino:33-34` (`PUMP_RELAY_ENABLED 1`) |
+| Network | W5500 Ethernet over SPI (SCK 18, MISO 19, MOSI 23, CS 5, INT 4, RST 14) primary; ESP32 Wi-Fi hot-standby backup | `a01_pins.ino:17-24` |
 | Tanks in software | Tanks 1–4 built in; any ID 1–999 can be added; no limit | `constants.ts:35,42` |
 
 ## 4. Software
@@ -37,7 +39,7 @@ Update it in the same commit as any change to firmware, rules, worker, web app o
 | Layer | Technology | Proof |
 |---|---|---|
 | Firmware | Arduino C++ on ESP32 (Arduino core 3.x), FreeRTOS tasks; uploaded over USB | `backend/firmware/` |
-| Firmware → cloud | HTTPS REST to Firebase Realtime Database (5 s read timeout, 10 s TLS handshake limit) | `esp32_firmware.ino:397-398` |
+| Firmware → cloud | HTTPS REST to Firebase Realtime Database (5 s read timeout, 10 s TLS handshake limit) | `a07_firebase.ino:80-81` |
 | Database | Firebase Realtime Database (live data, config, history, logs, notifications, roles); Cloud Firestore (user profiles, name directory) | `backend/cloud/database.rules.json`, `firestore.rules` |
 | Auth / security | Firebase Authentication; role-based rules (admin, worker, viewer, device); Firebase App Check (reCAPTCHA v3) on the web app | `database.rules.json`, `frontend/src/config/firebase.ts:3,37` |
 | Web app | React 18 + TypeScript 5.8 + Vite 5 + Tailwind CSS 3 + shadcn/ui; Recharts; React Router 6; TanStack Query 5; ExcelJS, jsPDF (exports) | root `package.json` |
@@ -58,32 +60,32 @@ The pump decision runs on the ESP32, not in the cloud.
 
 | Item | Value | Proof |
 |---|---|---|
-| Low level (pump auto start, alert) | 15 % (shared default; per-tank override allowed) | `esp32_firmware.ino:523`, `/config` |
-| Overflow / high level (pump stop, alert) | 95 % | `esp32_firmware.ino:524` |
-| Safe pH range | 6.5 to 8.5 | `esp32_firmware.ino:525-526` |
+| Low level (pump auto start, alert) | 15 % (shared default; per-tank override allowed) | `a05_thresholds.ino:15`, `/config` |
+| Overflow / high level (pump stop, alert) | 95 % | `a05_thresholds.ino:16` |
+| Safe pH range | 6.5 to 8.5 | `a05_thresholds.ino:17-18` |
 | Per-tank thresholds | `tanks/{id}/thresholds`, all four or none, else shared `/config` | `applyThresholds()`, `alertEngine.ts tankThresholds()` |
-| Raw sampling | every 20 ms (50 Hz), each sample = 16 ADC conversions | `esp32_firmware.ino:322,1189` |
-| Processing | every 200 ms; median window 5, moving average 10 | `esp32_firmware.ino:295-296,350` |
-| Deadbands | level 2 %, pH 0.15 | `esp32_firmware.ino:298-299` |
-| Spike rejection | pH 1.50, level 15 %; 15 stabilization samples | `esp32_firmware.ino:487-489` |
-| Sensor fault | after 10 s out of range; level 0.20–3.25 V (0.30 V until 25 Nov 2026), pH 0.05–3.25 V; level also faulty if it swings ≥ 25 % within 30 s | `esp32_firmware.ino:490,497-498,507` |
-| Sensor upload | on change (min 1 s apart), heartbeat every 10 s | `esp32_firmware.ino:304-305` |
-| Command/config poll | every 1 s | `esp32_firmware.ino:301` |
-| History sample | every 10 min (also during faults, flagged) | `esp32_firmware.ino:2527` |
-| Pump anti-chatter | 30 s minimum OFF time | `esp32_firmware.ino:245` |
-| Dry-run guard | default: stop if level has not risen 3 % in 10 min, or after 60 min; since 4 Dec 2026 each tank can have its own values (Admin Panel → Tank N → Pump Dry-Run Guard, `tanks/{id}/pumpGuard`: rise 3–20 %, rise time 2–240 min, max run 5–1440 min); fault kept in flash (NVS) until a manual ON | `esp32_firmware.ino:257-259` (defaults), command poll "DRY-RUN GUARD TIMES", `lib/pumpGuard.ts`, `savePumpFault()` |
-| Local alert validation | 5 s to raise, 5 s to recover, 60 s cooldown | `esp32_firmware.ino:569-571` |
-| Duplicate log suppression | 5 min for an entry identical to the previous one | `esp32_firmware.ino:605` |
+| Raw sampling | every 20 ms (50 Hz), each sample = 16 ADC conversions | `a02_timing.ino:23`, `a04_sensors.ino:95` |
+| Processing | every 200 ms; median window 5, moving average 10 | `a04_sensors.ino:18-19`, `a02_timing.ino:26` |
+| Deadbands | level 2 %, pH 0.15 | `a04_sensors.ino:21-22` |
+| Spike rejection | pH 1.50, level 15 %; 15 stabilization samples | `a04_sensors.ino:40-42` |
+| Sensor fault | after 10 s out of range; level 0.20–3.25 V (0.30 V until 25 Nov 2026), pH 0.05–3.25 V; level also faulty if it swings ≥ 25 % within 30 s | `a04_sensors.ino:43,50-51,60` |
+| Sensor upload | on change (min 1 s apart), heartbeat every 10 s | `a02_timing.ino:18-19` |
+| Command/config poll | every 1 s | `a02_timing.ino:15` |
+| History sample | every 10 min (also during faults, flagged) | `a02_timing.ino:31` |
+| Pump anti-chatter | 30 s minimum OFF time | `a02_timing.ino:34` |
+| Dry-run guard | default: stop if level has not risen 3 % in 10 min, or after 60 min; since 4 Dec 2026 each tank can have its own values (Admin Panel → Tank N → Pump Dry-Run Guard, `tanks/{id}/pumpGuard`: rise 3–20 %, rise time 2–240 min, max run 5–1440 min); fault kept in flash (NVS) until a manual ON | `a06_pump.ino:37-39` (defaults), command poll "DRY-RUN GUARD TIMES", `lib/pumpGuard.ts`, `savePumpFault()` |
+| Local alert validation | 5 s to raise, 5 s to recover, 60 s cooldown | `a02_timing.ino:36-38` |
+| Duplicate log suppression | 5 min for an entry identical to the previous one | `a02_timing.ino:40` |
 | Controller offline | 30 s without updates (admin can change) | `alertEngine.ts:22` |
 | Alert Service | checks every 2 s, heartbeat every 10 s; dashboard flags it offline after 60 s | `worker/src/index.ts:58-59` |
 | Pump command timeout (UI) | 15 s | `constants.ts:83` |
-| Live calibration view | 1 reading/s, 10 min per Start, 30 min max | `constants.ts:93-94`, `esp32_firmware.ino:475` |
-| Level calibration table | 2 to 20 points, 0.20–3.25 V, piecewise-linear; else Vmin/Vmax line | `esp32_firmware.ino:444-448` |
-| Level formula | depth from calibration, clamped to 0…tank height; % = depth ÷ tank height × 100 | `esp32_firmware.ino:1816-1924` |
-| pH formula | pH = 7.0 + (V_neutral − V_raw) / slope + offset (defaults 2.50 V, 0.18 V/pH) | `esp32_firmware.ino:1567` |
+| Live calibration view | 1 reading/s, 10 min per Start, 30 min max | `constants.ts:93-94`, `a03_calibration.ino:49` |
+| Level calibration table | 2 to 20 points, 0.20–3.25 V, piecewise-linear; else Vmin/Vmax line | `a03_calibration.ino:24-27` |
+| Level formula | depth from calibration, clamped to 0…tank height; % = depth ÷ tank height × 100 | `a03_calibration.ino:170` (`levelHeightFromVoltage()`), `a04_sensors.ino:337` (`processLevelSensor()`) |
+| pH formula | pH = 7.0 + (V_neutral − V_raw) / slope + offset (defaults 2.50 V, 0.18 V/pH) | `a04_sensors.ino:197` |
 | Night watch | 10 PM–3 AM Philippine time (UTC+8); 5 % drop in 30 min → "Possible Leak or Open Faucet" (danger, push); 3 % total → "Possible Slow Leak" (warning) | `alertEngine.ts evaluateNight()` |
-| Network failover | Ethernet → Wi-Fi on unplug or 3 failed/slow (> 4 s) polls; Ethernet retried every 60 s; Wi-Fi re-joined if no reply in 10 s | `esp32_firmware.ino:140-142,365-368` |
-| Self-restart | no cloud contact for 3 min (doubles to 24 min max), never while pump is ON; ESP32 watchdog 30 s | `esp32_firmware.ino:54,416-417` |
+| Network failover | Ethernet → Wi-Fi on unplug or 3 failed/slow (> 4 s) polls; Ethernet retried every 60 s; Wi-Fi re-joined if no reply in 10 s | `a08_network.ino:46-48,81,84` |
+| Self-restart | no cloud contact for 3 min (doubles to 24 min max), never while pump is ON; ESP32 watchdog 30 s | `a02_timing.ino:13`, `a08_network.ino:114-115` |
 | Data retention | 90 days | `worker/src/index.ts:64` |
 | Units | level in % and m, volume in L, pH (unitless), voltage in V, Philippine time | |
 

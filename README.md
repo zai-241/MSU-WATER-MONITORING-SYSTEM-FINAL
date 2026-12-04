@@ -168,8 +168,10 @@ MSU-WATER-MONITORING-SYSTEM/
 │   │   ├── database.rules.json # Realtime Database security rules
 │   │   └── firestore.rules     # Firestore security rules
 │   └── firmware/               # Microcontroller firmware
-│       ├── esp32_firmware.ino  # FreeRTOS dual-core C++ Arduino firmware
-│       ├── secrets.h           # Device Wi-Fi and Firebase credentials (untracked)
+│       ├── esp32_firmware/     # Tank 1 sketch to open: esp32_firmware.ino + tabs a01_pins … a10_tasks_setup
+│       ├── tank2/ … tank4/     # Same sketch for Tanks 2–4 (only TANK_ID differs)
+│       ├── *.ino               # Copy of the Tank 1 tabs (a test keeps it identical)
+│       ├── secrets.h           # Device Wi-Fi and Firebase credentials, one per sketch folder (untracked)
 │       └── secrets.example.h   # Credentials template
 ├── mobile/                     # Cross-platform mobile project
 │   ├── android/                # Capacitor-generated Android native project
@@ -239,10 +241,10 @@ MSU-WATER-MONITORING-SYSTEM/
 
 ### ESP32 Firmware Setup
 
-1. Open `backend/firmware/esp32_firmware.ino` in the Arduino IDE.
+1. Open `backend/firmware/esp32_firmware/esp32_firmware.ino` in the Arduino IDE (its tabs open with it; Tanks 2–4: `tank2/` … `tank4/`).
 2. In Board Manager, select **ESP32 Dev Module**.
 3. **No external third-party Arduino libraries are needed** (the firmware uses native ESP32 core libraries: `WiFi`, `WiFiClientSecure`, `HTTPClient`, `ETH`, `esp_task_wdt`, `FreeRTOS`).
-4. Copy `backend/firmware/secrets.example.h` to `backend/firmware/secrets.h` and provide your network and Firebase Auth credentials:
+4. In the sketch folder you upload from (e.g. `backend/firmware/esp32_firmware/`), copy `secrets.example.h` to `secrets.h` and provide your network and Firebase Auth credentials:
    ```cpp
    #define WIFI_SSID "Your_WiFi_SSID"
    #define WIFI_PASSWORD "Your_WiFi_Password"
