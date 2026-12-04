@@ -14,6 +14,7 @@ import {
   parsePumpGuard,
   pumpGuardProblems,
 } from '@/lib/pumpGuard';
+import { SKETCHES, readSketch } from './firmwareSketches';
 
 describe('lib/pumpGuard', () => {
   it('accepts the defaults and sensible own times', () => {
@@ -206,9 +207,8 @@ describe('database rules: pumpGuard', () => {
 });
 
 describe('Firmware: dry-run guard times from tanks/{id}/pumpGuard (all sketches)', () => {
-  const SKETCHES = ['esp32_firmware.ino', 'tank2/tank2.ino', 'tank3/tank3.ino', 'tank4/tank4.ino'];
   for (const sketch of SKETCHES) {
-    const source = fs.readFileSync(path.join(repoPath('backend/firmware'), sketch), 'utf8');
+    const source = readSketch(sketch);
 
     it(`${sketch}: reads the three values, checks the same limits and falls back to the defaults`, () => {
       expect(source).toContain('getFloatFromJson(payload, "noRiseMinutes")');

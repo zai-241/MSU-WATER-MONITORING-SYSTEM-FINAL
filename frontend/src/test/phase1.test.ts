@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { sanitizeTank } from '@/store/useStore';
 import fs from 'fs';
 import path from 'path';
+import { SKETCHES, readSketch } from './firmwareSketches';
 
 describe('Phase 1 Implementation Tests', () => {
   describe('E1 / R6: sanitizeTank Data Sanitization', () => {
@@ -90,13 +91,8 @@ describe('Phase 1 Implementation Tests', () => {
 
   describe('Firmware credentials (bug 2.1)', () => {
     it('no sketch defines a Wi-Fi or Firebase credential in the committed code', () => {
-      const firmwareDir = [
-        path.resolve(process.cwd(), 'backend/firmware'),
-        path.resolve(process.cwd(), '../backend/firmware'),
-      ].find(p => fs.existsSync(p))!;
-      const sketches = ['esp32_firmware.ino', 'tank2/tank2.ino', 'tank3/tank3.ino', 'tank4/tank4.ino'];
-      for (const sketch of sketches) {
-        const source = fs.readFileSync(path.join(firmwareDir, sketch), 'utf8');
+      for (const sketch of SKETCHES) {
+        const source = readSketch(sketch);
         expect(source, sketch).not.toMatch(/#define\s+(WIFI_SSID|WIFI_PASSWORD|FIREBASE_API_KEY|FIREBASE_AUTH_EMAIL|FIREBASE_AUTH_PASSWORD)\b/);
         expect(source, sketch).toContain('#error');
       }

@@ -6,20 +6,13 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import fs from 'fs';
-import path from 'path';
 import { evaluateTank, createTankTrackers, describePumpFault, type EngineTank, type EngineConfig } from '@/lib/alertEngine';
 import { sanitizeTank, type Tank, type SystemConfig } from '@/store/useStore';
-
-const SKETCHES = ['esp32_firmware.ino', 'tank2/tank2.ino', 'tank3/tank3.ino', 'tank4/tank4.ino'];
-const firmwareDir = [
-  path.resolve(process.cwd(), 'backend/firmware'),
-  path.resolve(process.cwd(), '../backend/firmware'),
-].find(p => fs.existsSync(p))!;
+import { SKETCHES, readSketch } from './firmwareSketches';
 
 describe('Firmware: Firebase replies and the pump dry-run guard (all sketches)', () => {
   for (const sketch of SKETCHES) {
-    const source = fs.readFileSync(path.join(firmwareDir, sketch), 'utf8');
+    const source = readSketch(sketch);
 
     it(`${sketch}: only HTTP 2xx counts as a successful poll or upload (N1)`, () => {
       expect(source).not.toContain('httpResponseCode > 0 && httpResponseCode != 401');

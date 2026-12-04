@@ -20,7 +20,7 @@ Two phases, and the paper must keep them apart:
 
 | Part | Where | What it does | How it ships |
 |---|---|---|---|
-| Firmware | `backend/firmware/esp32_firmware.ino` (Tank 1); `backend/firmware/tank2/`, `tank3/`, `tank4/` (same sketch, `TANK_ID` 2–4); a sketch for Tank 5+ is made with `npm run firmware:new-tank -- <id>` | ESP32 reads level (GPIO 35) and pH (GPIO 34), filters, runs the pump logic and drives the pump relay on GPIO 32 (`PUMP_RELAY_ENABLED 1`; HIGH = ON, LOW at boot), writes to RTDB over HTTPS REST. Ethernet (W5500 over SPI: SCK 18, MISO 19, MOSI 23, CS 5, INT 4, RST 14; needs ESP32 Arduino core 3.x) first, Wi-Fi as hot-standby backup. Ethernet is the default route whenever it is up; traffic moves to Wi-Fi on cable unplug or after 3 failed/slow (>4 s) polls on Ethernet, and back to Ethernet when it returns (retried every 60 s). Wi-Fi is re-joined if it gets no reply within 10 s of a switch. After a re-plug the W5500 is restarted if it has no IP within 3 s; after any switch the sensor upload goes first. If nothing reaches Firebase for 3 min (any link) the ESP32 restarts itself, but never while the pump is ON (wait doubles to 24 min max while the internet stays down); each start logs its reset reason ("System Power Tracker"). Firebase requests: 5 s read timeout, 10 s TLS handshake limit, sensor upload on the keep-alive poll connection; only HTTP 2xx counts as success. Dry-run guard: a running pump is stopped if the level has not risen 3 % in 10 min or after 60 min (defaults `PUMP_MIN_RISE_PERCENT`, `PUMP_NO_RISE_TIMEOUT_MS`, `PUMP_MAX_RUN_MS`; a tank's own values in `tanks/{id}/pumpGuard`, Admin Panel → Tank N → Pump Dry-Run Guard, read with the 1 s command poll, all sketches), which sets `tanks/{id}/pumpFault` and blocks auto starts until a manual ON; the fault is kept in flash (NVS, `savePumpFault()`), so a restart or power cut does not clear it (`docs/Methodology.md` 4.1). Pump and local alert thresholds: the tank's own `tanks/{id}/thresholds` (read with the 1 s command poll) when all four are valid, else the shared ones in `/config` (`applyThresholds()`, all sketches). Failover details and measured times: `docs/Methodology.md` 4.2. | Arduino IDE upload over USB |
+| Firmware | `backend/firmware/esp32_firmware/` (Tank 1; the same tabs are also kept in `backend/firmware/`); `backend/firmware/tank2/`, `tank3/`, `tank4/` (same sketch, `TANK_ID` 2–4); a sketch for Tank 5+ is made with `npm run firmware:new-tank -- <id>`. Each sketch is split into tabs (see "Firmware tabs" below) | ESP32 reads level (GPIO 35) and pH (GPIO 34), filters, runs the pump logic and drives the pump relay on GPIO 32 (`PUMP_RELAY_ENABLED 1`; HIGH = ON, LOW at boot), writes to RTDB over HTTPS REST. Ethernet (W5500 over SPI: SCK 18, MISO 19, MOSI 23, CS 5, INT 4, RST 14; needs ESP32 Arduino core 3.x) first, Wi-Fi as hot-standby backup. Ethernet is the default route whenever it is up; traffic moves to Wi-Fi on cable unplug or after 3 failed/slow (>4 s) polls on Ethernet, and back to Ethernet when it returns (retried every 60 s). Wi-Fi is re-joined if it gets no reply within 10 s of a switch. After a re-plug the W5500 is restarted if it has no IP within 3 s; after any switch the sensor upload goes first. If nothing reaches Firebase for 3 min (any link) the ESP32 restarts itself, but never while the pump is ON (wait doubles to 24 min max while the internet stays down); each start logs its reset reason ("System Power Tracker"). Firebase requests: 5 s read timeout, 10 s TLS handshake limit, sensor upload on the keep-alive poll connection; only HTTP 2xx counts as success. Dry-run guard: a running pump is stopped if the level has not risen 3 % in 10 min or after 60 min (defaults `PUMP_MIN_RISE_PERCENT`, `PUMP_NO_RISE_TIMEOUT_MS`, `PUMP_MAX_RUN_MS`; a tank's own values in `tanks/{id}/pumpGuard`, Admin Panel → Tank N → Pump Dry-Run Guard, read with the 1 s command poll, all sketches), which sets `tanks/{id}/pumpFault` and blocks auto starts until a manual ON; the fault is kept in flash (NVS, `savePumpFault()`), so a restart or power cut does not clear it (`docs/Methodology.md` 4.1). Pump and local alert thresholds: the tank's own `tanks/{id}/thresholds` (read with the 1 s command poll) when all four are valid, else the shared ones in `/config` (`applyThresholds()`, all sketches). Failover details and measured times: `docs/Methodology.md` 4.2. | Arduino IDE upload over USB |
 | Database rules | `backend/cloud/database.rules.json`, `firestore.rules` | Role-based access (admin / worker / viewer / device, read from `/roles`). On `tanks/{id}` a worker may write only `pumpOn`, on an assigned tank, while the pump lock is off. Only admin and worker may write `/notifications`. Firestore `users/{uid}` is readable by its owner and admins only; `directory/{uid}` holds names only for everyone | `npx firebase deploy --only database,firestore` |
 | Alert worker | `backend/worker/src/index.ts` | Always-on Node process: evaluates alerts, offline watchdog, night watch (leak / open faucet), push (FCM), 90-day retention, heartbeat to `/system/worker` | Render free Web Service, auto-deploys on push to `main` (key as a Render secret file, kept awake by UptimeRobot and cron-job.org, both pinging `/health`; Render's Auto-Deploy setting must be "On Commit"). Locally: `npm run worker` (needs `backend/worker/.env`). Run only one. |
 | Web app | `frontend/` (React 18 + TS + Vite + shadcn/ui) | Dashboard, Admin Panel, Reports, Logs, Notifications | `npm run deploy:hosting` → https://msu-water-monitoring-system.web.app |
@@ -28,6 +28,21 @@ Two phases, and the paper must keep them apart:
 
 Key consequence: because the APK loads the hosted site, **a web deploy updates the Android app too**.
 A new APK is only needed for native changes (icons, plugins, push setup, `google-services.json`).
+
+### Firmware tabs
+
+Each sketch folder holds the main tab, named after the folder (`esp32_firmware.ino`, `tank2.ino`, ...: includes,
+`secrets.h` checks, build switches, `TANK_ID`, shared types and forward declarations), and ten numbered tabs:
+`a01_pins`, `a02_timing`, `a03_calibration`, `a04_sensors`, `a05_thresholds`, `a06_pump`, `a07_firebase`,
+`a08_network`, `a09_logging`, `a10_tasks_setup` (`.ino`). The Arduino IDE joins the main tab first, then the others in
+name order, into one file before compiling, so a global must sit in the same or an earlier tab than its first use.
+Keep the numbers. The IDE puts the function prototypes it generates before the first function of the main tab, so the
+main tab ends with one function (`sortArray()`, which needs no globals); without it the prototypes land above the
+`#include`s and types and the sketch does not compile. Tabs with the same name are identical in all four tanks, except Tank 1's `LEVEL_VOLTAGE_PRINT`
+(main tab and `a04_sensors`) and the `tankId` line in Tanks 2–4's `a09_logging`. Tank 1 is kept twice:
+`backend/firmware/esp32_firmware/` is the folder to open and upload (the IDE needs a main tab named after its folder),
+and the same files sit in `backend/firmware/`. Change both; `firmwareSketches.test.ts` fails if they differ.
+Each folder you upload from needs its own `secrets.h`. The tests read a whole sketch through `frontend/src/test/firmwareSketches.ts`.
 
 ## Data flow
 
@@ -105,7 +120,7 @@ There is no tank limit: Tank Assignment registers any free whole-number ID from 
 the ID becomes the sketch's `TANK_ID`), and an added tank can be deleted (that also deletes its history and closes its open alerts; remove its device account too, or a powered controller recreates it). Everything per tank follows the registered tanks:
 Dashboard cards, calibration tabs, Tank Maintenance switches, Reports, alerts, night watch and the offline watchdog (worker
 and browser). The database rules accept any tank ID. For a new tank's controller: `npm run firmware:new-tank -- <id>`
-copies the Tank 4 sketch to `backend/firmware/tank<id>/` with that `TANK_ID`, then device account, `secrets.h`, upload.
+copies the Tank 4 sketch (every tab and `secrets.example.h`) to `backend/firmware/tank<id>/` with that `TANK_ID`, then device account, `secrets.h`, upload.
 
 ## Shared logic: change it in one place
 
@@ -118,8 +133,9 @@ copies the Tank 4 sketch to `backend/firmware/tank<id>/` with that `TANK_ID`, th
   alerts use the level % the ESP32 sends, so they compute no level from voltage themselves.
 - `frontend/src/lib/constants.ts` holds web-app timings, retention (90 days), and the default tank capacity (200 L);
   each tank's own capacity is `tanks/{id}/capacityLiters` and drives the estimated volume in Reports and exports.
-- Firmware constants (filter windows, deadbands, pump cooldown 30 s, history 10 min) live at the top of
-  `esp32_firmware.ino`. If you change one, also check `docs/Methodology.md` and the thesis.
+- Firmware constants live near the top of their tab: timings (pump cooldown 30 s, history 10 min) in `a02_timing.ino`,
+  filter windows, deadbands and fault limits in `a04_sensors.ino`, the dry-run guard defaults in `a06_pump.ino`.
+  Change them in all four sketches (and Tank 1's second copy). If you change one, also check `docs/Methodology.md` and the thesis.
 
 ## Commands (run from the repo root)
 
