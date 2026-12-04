@@ -244,19 +244,25 @@ bool pumpSyncPending = true;
 unsigned long lastPumpStopTime = 0;
 const unsigned long PUMP_MIN_OFF_TIME = 30000; // anti-chatter
 
-// Dry-run guard: a running pump must raise the level by PUMP_MIN_RISE_PERCENT
-// within PUMP_NO_RISE_TIMEOUT_MS, and may run at most PUMP_MAX_RUN_MS in one go.
+// Dry-run guard: a running pump must raise the level by pumpMinRisePercent
+// within pumpNoRiseTimeoutMs, and may run at most pumpMaxRunMs in one go.
 // Otherwise it is stopped (empty source, closed valve, blocked pipe, pump
 // running dry), tanks/{id}/pumpFault is set, and no automatic start happens
 // until an operator turns the pump ON from the dashboard. The fault is kept in
-// flash (savePumpFault()), so a restart or a power cut does not clear it. Tune
-// both times to the pump: time a refill from the low to the
-// overflow threshold and allow about 1.5 times that.
-const unsigned long PUMP_NO_RISE_TIMEOUT_MS = 10UL * 60UL * 1000UL; // 10 min
-const int PUMP_MIN_RISE_PERCENT = 3; // above the 2 % level deadband
-const unsigned long PUMP_MAX_RUN_MS = 60UL * 60UL * 1000UL;         // 60 min
+// flash (savePumpFault()), so a restart or a power cut does not clear it.
+// The three values are set per tank in the Admin Panel (Pump Dry-Run Guard,
+// tanks/{TANK_ID}/pumpGuard, read with the 1 s command poll); while that is
+// missing or invalid the defaults below apply. Tune them to the pump: time a
+// refill from the low to the overflow threshold and allow about 1.5 times that.
+const unsigned long PUMP_NO_RISE_TIMEOUT_MS = 10UL * 60UL * 1000UL; // default 10 min
+const int PUMP_MIN_RISE_PERCENT = 3; // default, above the 2 % level deadband
+const unsigned long PUMP_MAX_RUN_MS = 60UL * 60UL * 1000UL;         // default 60 min
+unsigned long pumpNoRiseTimeoutMs = PUMP_NO_RISE_TIMEOUT_MS; // in use
+int pumpMinRisePercent = PUMP_MIN_RISE_PERCENT;              // in use
+unsigned long pumpMaxRunMs = PUMP_MAX_RUN_MS;                // in use
+bool ownPumpGuardSet = false; // tanks/{TANK_ID}/pumpGuard is set and valid
 unsigned long pumpRunStartMs = 0; // when the pump last started (0 = off)
-unsigned long pumpRiseRefMs = 0;  // when the level last rose by PUMP_MIN_RISE_PERCENT
+unsigned long pumpRiseRefMs = 0;  // when the level last rose by pumpMinRisePercent
 int pumpRiseRefLevel = 0;         // the level at that time
 String pumpFaultReason = "";      // "" | "no-rise" | "max-run" (tanks/{id}/pumpFault)
 bool pumpFaultRestored = false;   // a fault was loaded from flash at boot
@@ -2458,20 +2464,20 @@ void processAutomaticPumpControl() {
   if (currentPumpState) {
     if (pumpRunStartMs == 0)
       notePumpStarted(levelPercent);
-    if (levelPercent >= pumpRiseRefLevel + PUMP_MIN_RISE_PERCENT) {
+    if (levelPercent >= pumpRiseRefLevel + pumpMinRisePercent) {
       pumpRiseRefLevel = levelPercent;
       pumpRiseRefMs = now;
     }
     const char *fault = NULL;
     String why;
-    if (now - pumpRunStartMs >= PUMP_MAX_RUN_MS) {
+    if (now - pumpRunStartMs >= pumpMaxRunMs) {
       fault = "max-run";
-      why = "it ran for the maximum of " + String(PUMP_MAX_RUN_MS / 60000UL) +
+      why = "it ran for the maximum of " + String(pumpMaxRunMs / 60000UL) +
             " min";
-    } else if (now - pumpRiseRefMs >= PUMP_NO_RISE_TIMEOUT_MS) {
+    } else if (now - pumpRiseRefMs >= pumpNoRiseTimeoutMs) {
       fault = "no-rise";
-      why = "the level did not rise " + String(PUMP_MIN_RISE_PERCENT) +
-            "% in " + String(PUMP_NO_RISE_TIMEOUT_MS / 60000UL) + " min";
+      why = "the level did not rise " + String(pumpMinRisePercent) +
+            "% in " + String(pumpNoRiseTimeoutMs / 60000UL) + " min";
     }
     if (fault != NULL) {
       currentPumpState = false;
@@ -2977,6 +2983,49 @@ void networkTask(void *pvParameters) {
                                  String(ownPhMin, 1) + "-" +
                                  String(ownPhMax, 1)
                            : String("Using the shared thresholds"),
+                  LEVEL_INFO);
+            }
+          }
+
+          // --- DRY-RUN GUARD TIMES (tanks/{TANK_ID}/pumpGuard) ---
+          // Used only when all three are there and valid, the same check as the
+          // web app (frontend/src/lib/pumpGuard.ts) and the database rules: whole
+          // numbers, rise 3-20 %, rise time 2-240 min, maximum run 5-1440 min and
+          // longer than the rise time. Otherwise the defaults apply.
+          {
+            float guardNoRise = getFloatFromJson(payload, "noRiseMinutes");
+            float guardRise = getFloatFromJson(payload, "minRisePercent");
+            float guardMaxRun = getFloatFromJson(payload, "maxRunMinutes");
+            bool guardValid =
+                guardNoRise != -999.0 && guardRise != -999.0 &&
+                guardMaxRun != -999.0 &&
+                guardNoRise == (float)(long)guardNoRise &&
+                guardRise == (float)(long)guardRise &&
+                guardMaxRun == (float)(long)guardMaxRun &&
+                guardNoRise >= 2 && guardNoRise <= 240 && guardRise >= 3 &&
+                guardRise <= 20 && guardMaxRun >= 5 && guardMaxRun <= 1440 &&
+                guardMaxRun > guardNoRise;
+            unsigned long newNoRiseMs =
+                guardValid ? (unsigned long)guardNoRise * 60000UL
+                           : PUMP_NO_RISE_TIMEOUT_MS;
+            int newRise = guardValid ? (int)guardRise : PUMP_MIN_RISE_PERCENT;
+            unsigned long newMaxRunMs =
+                guardValid ? (unsigned long)guardMaxRun * 60000UL
+                           : PUMP_MAX_RUN_MS;
+            if (guardValid != ownPumpGuardSet ||
+                newNoRiseMs != pumpNoRiseTimeoutMs ||
+                newRise != pumpMinRisePercent || newMaxRunMs != pumpMaxRunMs) {
+              pumpNoRiseTimeoutMs = newNoRiseMs;
+              pumpMinRisePercent = newRise;
+              pumpMaxRunMs = newMaxRunMs;
+              ownPumpGuardSet = guardValid;
+              logSystemEvent(
+                  "Pump Controller",
+                  String(guardValid ? "Using this tank's own dry-run guard"
+                                    : "Using the default dry-run guard") +
+                      ": the level must rise " + String(newRise) + "% in " +
+                      String(newNoRiseMs / 60000UL) + " min, maximum run " +
+                      String(newMaxRunMs / 60000UL) + " min",
                   LEVEL_INFO);
             }
           }

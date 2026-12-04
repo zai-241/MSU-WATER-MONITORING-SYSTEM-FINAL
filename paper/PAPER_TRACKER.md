@@ -16,7 +16,7 @@ had been resolved (139 accepted, 7 rejected); none were pending.
 | Abstract | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
 | Ch 1 Introduction | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
 | Ch 2 Review of Related Literature and Systems | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
-| Ch 3 Methodology | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
+| Ch 3 Methodology | 👤 Waiting on Us | ✅ (defaults unchanged) | ✅ | 2 (M-06 per-tank dry-run guard, M-07 test count) | 2026-12-04 |
 | Ch 4 Results and Discussion | 👤 Waiting on Us | ✅ | ✅ | 1 (D-01 pH test date) | 2026-11-26 |
 | Ch 5 Summary, Conclusion, Recommendations | 👤 Waiting on Us | ✅ | ✅ | 1 (M-04, after D-01) | 2026-11-26 |
 | References | ✅ Done | n/a | ✅ (every citation listed, every entry cited) | 0 | 2026-11-26 |
@@ -78,6 +78,8 @@ Records in `thesis-review/final-check-2026-11-25.md` and `thesis-review/paper-re
 | M-02 | Ch 4, 4.1.1 [p1012] | "level readings at or below 0.30 V … are treated as invalid"; "For this reason the lower limit for the level sensor is 0.30 V, while an empty drum reads about 0.389 V." | Same as M-01 | "level readings at or below **0.30 V**" → "**0.20 V**"; "the lower limit for the level sensor is **0.30 V**, while an empty drum reads about 0.389 V" → "the lower limit for the level sensor is **0.20 V**, **above the 0.14 V of a disconnected sensor and below the 0.389 V of an empty drum**" | ✅ Done: accepted in the Doc 26 Nov 2026 (verified) |
 | M-03 | Ch 5, 5.2 [p1688] | "…in all 70 recorded measurements (push notifications were switched off during the test) (the longest was 0.33 seconds)." | Grammar: two parentheses in a row | → "…in all 70 recorded measurements (the longest was 0.33 seconds; push notifications were switched off during the test)." | ✅ Done: accepted in the Doc 26 Nov 2026 (verified) |
 | M-04 | Ch 5, 5.2 [p1689] | "and subject to the results still to be confirmed" | The pH results are reported as final (±0.16 pH) in the Abstract, 4.2.1 and 5.1 | Delete the phrase once D-01 is filled in | Waiting on D-01 |
+| M-06 | Ch 3 (pump rules / dry-run guard) and Ch 1, 1.4 Scope (wherever "3 % in 10 min, 60 min" appears; find the paragraphs in a fresh export) | The dry-run guard stops the pump if the level has not risen 3 % in 10 min, or after 60 min | Still the defaults, but since 4 Dec 2026 an admin can set them per tank in the Admin Panel (`tanks/{id}/pumpGuard`) | Proposed: after the sentence with "3 % in 10 min … 60 min" add "These are default values; an administrator can set different values for each tank in the Admin Panel to suit its pump and size." | Proposed, waiting for team approval |
+| M-07 | Ch 3, test suite count | "309 tests" | `npm test` on 4 Dec 2026: 42 files, 326 tests, all passing | "309 tests" → "326 tests" (only if this change is kept before the defense) | Proposed, waiting for team approval |
 | M-05 | List of Figures [p151–p189] | Figure 3.1 "Agile Methodology Cycle…"; 3.12 "Entity-Relationship Diagram (ERD)"; 3.13–3.16 shifted by one | Captions: 3.1 "Iterative and Incremental Agile Methodology Cycle…"; 3.12 Data Model…; 3.13 Data Model of the Realtime Database…; 3.14 Architectural Design; 3.15 Network Design Topology; there is no 3.16 | ✅ Done: plain table accepted 26 Nov 2026; all 36 entries match the captions (verified) |
 
 ## D. Manual Intervention Needed (with solutions)
@@ -123,5 +125,6 @@ All 37 references were checked on 26 Nov 2026. ✅ = DOI registered or URL loads
 | 2026-11-26 | (paper only) Appendix A question 16 answer replaced (D-02) | Appendix A | Answer text supplied by the team; suggested and accepted 26 Nov 2026 |
 | 2026-11-26 | (paper only) S-01 closed | none | Rogers (1995) quote is on p. 5 of the 4th edition, as the paper says |
 | 2026-11-26 | (paper only) List of Figures rebuilt as a plain table (MI-01, M-05) | Front matter | Suggested; column widths and page numbers left to the team |
+| 2026-12-04 | (uncommitted) per-tank dry-run guard times in the Admin Panel (`tanks/{id}/pumpGuard`, all sketches, rules) | Ch 3 pump rules, Ch 1 1.4, Ch 3 test count | Defaults unchanged (3 % / 10 min / 60 min), so the paper stays correct; M-06, M-07 proposed. Needs a firmware upload and a rules deploy (MI-03) |
 | 2026-11-26 | (paper only) MI-02 checked | Ch 3 figures | Figures 3.7, 3.8, 3.9, 3.13, 3.14 in the Doc are already the redrawn versions from `b50ce69` |
 | 2026-11-26 | (paper only) List of Figures table accepted | Front matter | Verified in the Doc; column widths and page numbers still to do |

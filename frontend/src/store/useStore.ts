@@ -43,6 +43,7 @@ import {
 } from '@/lib/constants';
 import { planRaise, planResolve, archiveOf, ownTankThresholds, type RaisePlan, type RaiseOutcome, type TankThresholds } from '@/lib/alertEngine';
 import { parseLevelCalPoints, type LevelCalPoint } from '@/lib/levelCalibration';
+import { parsePumpGuard, type PumpGuard } from '@/lib/pumpGuard';
 
 export type UserRole = 'admin' | 'worker' | 'viewer';
 export type TankStatus = 'safe' | 'warning' | 'danger' | 'offline';
@@ -125,6 +126,11 @@ export interface Tank {
    * Missing or invalid = the shared values in /config. The controller uses them for its pump rules too.
    */
   thresholds?: TankThresholds | null;
+  /**
+   * This tank's own dry-run guard times (Admin Panel → Tank N → Pump Dry-Run Guard, admin only).
+   * Missing or invalid = the firmware defaults (lib/pumpGuard.ts DEFAULT_PUMP_GUARD).
+   */
+  pumpGuard?: PumpGuard | null;
 
   // Sensor Validation Status
   phSensorOk: boolean;
@@ -574,6 +580,7 @@ export function sanitizeTank(key: string, raw: unknown): Tank {
     maintenanceMode: r.maintenanceMode === true,
     pumpFault: typeof r.pumpFault === 'string' && r.pumpFault !== '' ? r.pumpFault : null,
     thresholds: ownTankThresholds(r.thresholds),
+    pumpGuard: parsePumpGuard(r.pumpGuard),
   };
 }
 

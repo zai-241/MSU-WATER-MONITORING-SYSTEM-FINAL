@@ -214,8 +214,15 @@ Pump control is executed deterministically on Core 1 by `processAutomaticPumpCon
      so a restart (for example by the cloud watchdog while the internet is down) or a power cut does not clear it; after
      such a restart the controller logs a WARNING that the fault was kept. The alert engine raises "Pump Stopped: Check Water
      Supply" (`alert-{id}-pumpFault`, danger, push), and the Dashboard card shows the reason.
-   - Both times are starting values for the drum-model pump: time a refill from the low to the overflow threshold and
-     set `PUMP_MAX_RUN_MS` to about 1.5 times that.
+   - These are the defaults, set for the drum-model pump. Since 4 Dec 2026 an admin can give each tank its own values
+     (Admin Panel → Tank N → Pump Dry-Run Guard, stored in `tanks/{id}/pumpGuard`: `minRisePercent` 3–20 %,
+     `noRiseMinutes` 2–240 min, `maxRunMinutes` 5–1440 min and longer than `noRiseMinutes`, whole numbers). The
+     controller reads them with the 1 s command poll and uses them only when all three are present and valid (the same
+     check as the web app and the database rules); otherwise the defaults apply. Each change is logged ("Using this
+     tank's own dry-run guard: …"). To choose them, time a refill from the low to the overflow threshold and set the
+     maximum run to about 1.5 times that; the rise time must allow the required rise at the pump's slowest flow. A lower
+     maximum also stops a pump that has already run that long. Reservoir Tank No. 1 (about 63,793 L) needs much longer
+     times than the drum.
    - The guard also bounds the cloud watchdog's "never restart while the pump is ON" rule (4.2): a pump can no longer
      run for hours with no internet.
 
@@ -376,6 +383,7 @@ Written by the tank's ESP32 (live readings), the Admin (setup, calibration, capa
 | controllerOffline | BOOLEAN | set by the offline watchdog |
 | maintenanceMode | BOOLEAN | admin: this tank is under maintenance (no alerts or offline notice, pump held off); missing = off |
 | thresholds | OBJECT | admin, optional: this tank's own `lowLevelThreshold`, `overflowThreshold` (0–100, low < overflow), `minPh`, `maxPh` (0–14, min < max). All four or none; missing = the shared values in `config`. Used by the alerts, Dashboard, Reports and this tank's controller (pump auto start and overflow stop) |
+| pumpGuard | OBJECT | admin, optional: this tank's dry-run guard (4.1) `minRisePercent` (3–20), `noRiseMinutes` (2–240), `maxRunMinutes` (5–1440, above `noRiseMinutes`), whole numbers. All three or none; missing = the firmware defaults 3 % / 10 min / 60 min |
 | calibrationUntil | TIMESTAMP | admin: live calibration view open until (at most 30 min ahead) |
 | calibrationLive | OBJECT | ESP32, while the view is open: `voltage`, `heightM`, `percent`, `calPoints` (table points in use, 0 = Vmin/Vmax), `phVoltage`, `at` |
 | lastUpdate | TIMESTAMP | missing = controller never reported ("Planned") |

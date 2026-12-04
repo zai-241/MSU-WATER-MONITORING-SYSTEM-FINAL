@@ -77,6 +77,12 @@
             ".validate": "$other === 'lowLevelThreshold' || $other === 'overflowThreshold' || $other === 'minPh' || $other === 'maxPh'"
           }
         },
+        "pumpGuard": {
+          ".validate": "root.child('roles').child(auth.uid).val() === 'admin' && newData.hasChildren(['noRiseMinutes', 'minRisePercent', 'maxRunMinutes']) && newData.child('noRiseMinutes').isNumber() && newData.child('minRisePercent').isNumber() && newData.child('maxRunMinutes').isNumber() && newData.child('noRiseMinutes').val() >= 2 && newData.child('noRiseMinutes').val() <= 240 && newData.child('minRisePercent').val() >= 3 && newData.child('minRisePercent').val() <= 20 && newData.child('maxRunMinutes').val() >= 5 && newData.child('maxRunMinutes').val() <= 1440 && newData.child('maxRunMinutes').val() > newData.child('noRiseMinutes').val()",
+          "$other": {
+            ".validate": "$other === 'noRiseMinutes' || $other === 'minRisePercent' || $other === 'maxRunMinutes'"
+          }
+        },
         "levelCalPoints": {
           ".validate": "root.child('roles').child(auth.uid).val() === 'admin' && newData.hasChildren(['0', '1'])",
           "$i": {

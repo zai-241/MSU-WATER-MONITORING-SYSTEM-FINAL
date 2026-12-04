@@ -45,7 +45,7 @@ Update it in the same commit as any change to firmware, rules, worker, web app o
 | Alert Service (worker) | Node.js + TypeScript (`tsx`), `firebase-admin` 13; on Render free Web Service, kept awake by UptimeRobot and cron-job.org | `backend/worker/` |
 | Push | Firebase Cloud Messaging (FCM), sent by the Alert Service | `backend/worker/src/index.ts:226` |
 | Android app | Capacitor 8 (`com.watersystem.msu`) wrapping the hosted web app; push, filesystem, share, splash plugins; sideloaded APK, no Play Store; no iOS app | `mobile/`, `capacitor.config.ts` |
-| Tests | Vitest: 41 files, **309 tests**, all passing (run 26 Nov 2026) | `frontend/src/test/` |
+| Tests | Vitest: 42 files, **326 tests**, all passing (run 4 Dec 2026; 309 on 26 Nov 2026, +17 for the per-tank dry-run guard) | `frontend/src/test/` |
 | Cost | Free tiers only (no paid Firebase plan, no Play Store fee) | `CLAUDE.md` |
 
 ## 5. Data flow
@@ -71,7 +71,7 @@ The pump decision runs on the ESP32, not in the cloud.
 | Command/config poll | every 1 s | `esp32_firmware.ino:301` |
 | History sample | every 10 min (also during faults, flagged) | `esp32_firmware.ino:2527` |
 | Pump anti-chatter | 30 s minimum OFF time | `esp32_firmware.ino:245` |
-| Dry-run guard | stop if level has not risen 3 % in 10 min, or after 60 min; fault kept in flash (NVS) until a manual ON | `esp32_firmware.ino:255-257`, `savePumpFault()` |
+| Dry-run guard | default: stop if level has not risen 3 % in 10 min, or after 60 min; since 4 Dec 2026 each tank can have its own values (Admin Panel → Tank N → Pump Dry-Run Guard, `tanks/{id}/pumpGuard`: rise 3–20 %, rise time 2–240 min, max run 5–1440 min); fault kept in flash (NVS) until a manual ON | `esp32_firmware.ino:257-259` (defaults), command poll "DRY-RUN GUARD TIMES", `lib/pumpGuard.ts`, `savePumpFault()` |
 | Local alert validation | 5 s to raise, 5 s to recover, 60 s cooldown | `esp32_firmware.ino:569-571` |
 | Duplicate log suppression | 5 min for an entry identical to the previous one | `esp32_firmware.ino:605` |
 | Controller offline | 30 s without updates (admin can change) | `alertEngine.ts:22` |

@@ -17,6 +17,15 @@ import {
 } from '@/lib/levelCalibration';
 import { errorMessage } from '@/lib/utils';
 import {
+  DEFAULT_PUMP_GUARD,
+  PUMP_GUARD_LIMITS,
+  describePumpGuard,
+  effectivePumpGuard,
+  isDefaultPumpGuard,
+  pumpGuardProblems,
+  type PumpGuard,
+} from '@/lib/pumpGuard';
+import {
   nightSettings,
   formatHour12,
   isNightWatchedTank,
@@ -128,6 +137,12 @@ const describeCalPoints = (points: LevelCalPoint[] | null | undefined) =>
     ? 'none'
     : `${points.length} points: ${points.map(p => `${Number((p.depthM * 100).toFixed(1))} cm ${p.volts.toFixed(3)} V`).join(', ')}`;
 
+const toPumpGuard = (v: Editable<PumpGuard>): PumpGuard => ({
+  noRiseMinutes: v.noRiseMinutes === '' ? NaN : Number(v.noRiseMinutes),
+  minRisePercent: v.minRisePercent === '' ? NaN : Number(v.minRisePercent),
+  maxRunMinutes: v.maxRunMinutes === '' ? NaN : Number(v.maxRunMinutes),
+});
+
 const describeLimits = (t: Editable<TankThresholds>) =>
   `Low ${t.lowLevelThreshold}% | Overflow ${t.overflowThreshold}% | pH ${t.minPh} - ${t.maxPh}`;
 
@@ -185,7 +200,9 @@ const Configuration = () => {
   const [isTankDirty, setIsTankDirty] = useState(false);
   // Level calibration table rows as typed (tanks/{id}/levelCalPoints); part of the tank form
   const [calRows, setCalRows] = useState<LevelCalRow[]>([]);
-  
+  // Dry-run guard times as typed (tanks/{id}/pumpGuard); part of the tank form
+  const [guardEdit, setGuardEdit] = useState<Editable<PumpGuard>>(DEFAULT_PUMP_GUARD);
+
   const [controlConfirm, setControlConfirm] = useState<{ key: ControlKey; label: string; newState: boolean } | null>(null);
   const [modeConfirm, setModeConfirm] = useState<PumpMode | null>(null);
   const [tankMaintenanceConfirm, setTankMaintenanceConfirm] = useState<{ tankId: string; label: string; newState: boolean } | null>(null);
@@ -251,6 +268,7 @@ const Configuration = () => {
     if (selectedTank && (!localTank || !isTankDirty || localTank.id !== selectedTank.id)) {
       setLocalTank(selectedTank);
       setCalRows(rowsFromLevelCalPoints(selectedTank.levelCalPoints));
+      setGuardEdit(effectivePumpGuard(selectedTank));
     }
     // localTank is only read to see whether the form is empty or shows another tank
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -262,6 +280,7 @@ const Configuration = () => {
     const tank = tanks.find(t => t.id === tankId);
     setLocalTank(tank ?? null);
     setCalRows(rowsFromLevelCalPoints(tank?.levelCalPoints));
+    setGuardEdit(effectivePumpGuard(tank));
     setPendingTankId(null);
   };
 
@@ -344,6 +363,14 @@ const Configuration = () => {
         return;
       }
     }
+    // The dry-run guard times too; the defaults are stored as "none" (null)
+    const typedGuard = toPumpGuard(guardEdit);
+    const guardErrors = pumpGuardProblems(typedGuard);
+    if (localTank && guardErrors.length > 0) {
+      toast.error(`Pump dry-run guard: ${guardErrors[0]}`);
+      return;
+    }
+    const newPumpGuard: PumpGuard | null = isDefaultPumpGuard(typedGuard) ? null : typedGuard;
     setIsSaving(true);
     try {
       // Clean and parse all inputs before committing to Firebase
@@ -478,6 +505,8 @@ const Configuration = () => {
           phOffset: Number(localTank.phOffset),
           // null removes the table: the controller goes back to Vmin/Vmax
           levelCalPoints: newCalPoints,
+          // null removes the tank's own guard times: the controller uses its defaults
+          pumpGuard: newPumpGuard,
         };
 
         const calibValidation = calibrationSchema.safeParse(calibrationUpdates);
@@ -501,6 +530,11 @@ const Configuration = () => {
         const oldCalPoints = selectedTank?.levelCalPoints ?? null;
         if (JSON.stringify(oldCalPoints) !== JSON.stringify(newCalPoints)) {
           calibrationChanges.push(`Level calibration table (${describeCalPoints(oldCalPoints)} -> ${describeCalPoints(newCalPoints)})`);
+        }
+        const oldGuard = effectivePumpGuard(selectedTank);
+        const savedGuard = newPumpGuard ?? DEFAULT_PUMP_GUARD;
+        if (describePumpGuard(oldGuard) !== describePumpGuard(savedGuard)) {
+          calibrationChanges.push(`Pump dry-run guard (${describePumpGuard(oldGuard)} -> ${describePumpGuard(savedGuard)})`);
         }
 
         await updateTank(selectedTankId, calibrationUpdates);
@@ -772,6 +806,69 @@ const Configuration = () => {
                 </div>
               </div>
             </div>
+
+            {(() => {
+              const typed = toPumpGuard(guardEdit);
+              const problems = pumpGuardProblems(typed);
+              const usesDefaults = problems.length === 0 && isDefaultPumpGuard(typed);
+              const guardInput = (key: keyof PumpGuard, id: string, label: string, hint: string) => (
+                <div>
+                  <label htmlFor={id} className="block text-xs font-semibold mb-1">{label}</label>
+                  <input
+                    id={id}
+                    type="number"
+                    step="1"
+                    min={PUMP_GUARD_LIMITS[key].min}
+                    max={PUMP_GUARD_LIMITS[key].max}
+                    disabled={!isAdmin}
+                    value={guardEdit[key]}
+                    onChange={e => { setIsTankDirty(true); setGuardEdit({ ...guardEdit, [key]: e.target.value }); }}
+                    className="w-full rounded-lg border border-input px-3 py-2 text-sm bg-background disabled:opacity-60"
+                  />
+                  <p className="text-[10px] text-muted-foreground mt-1">{hint}</p>
+                </div>
+              );
+              return (
+                <div className="border-t border-border pt-4" data-testid="pump-guard-settings">
+                  <h4 className="font-semibold mb-1 text-sm text-muted-foreground uppercase tracking-wider">Pump Dry-Run Guard</h4>
+                  <p className="text-[11px] text-muted-foreground mb-3">
+                    While the pump runs, the level must keep rising. If it does not rise by the required amount in time, or one run
+                    lasts longer than the maximum, the controller stops the pump (empty source, closed valve, blocked pipe) and blocks
+                    automatic refills until the pump is turned ON from the Dashboard. Time a refill from the low to the overflow
+                    threshold and allow about 1.5 times that.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    {guardInput('minRisePercent', 'pump-guard-rise', 'Required Rise (%)',
+                      `Level rise that counts as filling (${PUMP_GUARD_LIMITS.minRisePercent.min}-${PUMP_GUARD_LIMITS.minRisePercent.max}%)`)}
+                    {guardInput('noRiseMinutes', 'pump-guard-window', 'Rise Time (min)',
+                      `Stop if the level has not risen that much in this time (${PUMP_GUARD_LIMITS.noRiseMinutes.min}-${PUMP_GUARD_LIMITS.noRiseMinutes.max} min)`)}
+                    {guardInput('maxRunMinutes', 'pump-guard-max', 'Maximum Run Time (min)',
+                      `Stop after one run this long (${PUMP_GUARD_LIMITS.maxRunMinutes.min}-${PUMP_GUARD_LIMITS.maxRunMinutes.max} min)`)}
+                  </div>
+                  {problems.length > 0 ? (
+                    <p role="alert" className="text-xs text-danger font-medium mt-2">{problems[0]}</p>
+                  ) : (
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <p className="text-xs text-muted-foreground">
+                        {usesDefaults
+                          ? `Using the defaults: ${describePumpGuard(DEFAULT_PUMP_GUARD)}.`
+                          : `This tank's own times: ${describePumpGuard(typed)}. Defaults: ${describePumpGuard(DEFAULT_PUMP_GUARD)}.`}
+                        {' '}New times take effect within a second; a lower maximum also stops a pump that has already run that long.
+                      </p>
+                      {!usesDefaults && isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => { setIsTankDirty(true); setGuardEdit(DEFAULT_PUMP_GUARD); }}
+                          className="text-xs font-semibold text-primary hover:underline"
+                        >
+                          Use the defaults
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">{selectedTankLabel} calibration data is loading...</p>
@@ -1111,6 +1208,14 @@ const Configuration = () => {
                 {localTank && (
                   <p>⚙️ <strong>Sensor Calibrations ({selectedTankLabel}):</strong> Vmin: {shownVmin}V | Vmax: {shownVmax}V{tableSetsFallback ? ' (from the table)' : ''} | Height: {localTank.tankHeight}m | Capacity: {localTank.capacityLiters} L | Level table: {calRows.length > 0 ? `${calRows.length} points` : 'none (Vmin/Vmax)'}</p>
                 )}
+                {localTank && (() => {
+                  const typed = toPumpGuard(guardEdit);
+                  return (
+                    <p>🛡️ <strong>Pump Dry-Run Guard ({selectedTankLabel}):</strong> {pumpGuardProblems(typed).length > 0
+                      ? 'not valid'
+                      : `${describePumpGuard(typed)}${isDefaultPumpGuard(typed) ? ' (defaults)' : ''}`}</p>
+                  );
+                })()}
               </div>
               <p className="text-xs text-danger font-medium">
                 ⚠️ Malformed calibration coefficients or threshold parameters can disrupt automatic pump triggers and trigger false-alarm telemetry notifications.
