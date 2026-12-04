@@ -323,13 +323,13 @@ const fig37 = () => ipo([
   [['Telemetry Data Packets', 'Structured JSON on change (2% or 0.15 pH) or every 10 s'],
     ['Transport & RTDB Sync', 'W5500 Ethernet + CPE210 P2P bridge to Firebase; Wi-Fi failover when Ethernet is down or slow'],
     ['Live Telemetry Sync', 'Real-time updates to the web dashboard & mobile app; history every 10 min']],
-  [['Level, Pump Commands & Pump Settings', 'Live level, thresholds, pumpOn command, Pump System switch, Auto / Manual mode'],
-    ['Local Pump Logic (GPIO 32 Relay)', 'Auto start at the low threshold (30 s off time), stop at overflow; safety stops; dry-run guard (3% rise in 10 min, 60 min max); each command checked'],
+  [['Level, Pump Commands & Pump Settings', 'Live level, thresholds, pumpOn command, Pump System switch, Auto / Manual mode, dry-run guard limits'],
+    ['Local Pump Logic (GPIO 32 Relay)', 'Auto start at the low threshold (30 s off time), stop at overflow; safety stops; dry-run guard (default 3% rise in 10 min, 60 min max, or the tank\'s own); each command checked'],
     ['Refill Pump Control', 'Pump switched on the Pilot Test Tank; accepted or refused answer, pumpFault after a dry-run stop, and a log entry']],
   [['Alert Threshold & Night Watch Configuration', 'Shared limits (default level 15%–95%, pH 6.5–8.5) or the tank\'s own; night window 10 PM–3 AM'],
     ['Alert State Machine & Validation', '5-second persistence check; repeat every 60 s until acknowledged; night level-drop check'],
     ['Real-Time In-App / Toast Alerts & Logs', 'In-app toast & audible chime, push notifications, audit entries']],
-  [['Admin Calibration & System Control', 'Shared and per-tank thresholds, calibration (multi-point level table), maintenance mode (all tanks or one tank), live calibration view'],
+  [['Admin Calibration & System Control', 'Shared and per-tank thresholds, calibration (multi-point level table), maintenance mode (all tanks or one tank), dry-run guard per tank, live calibration view'],
     ['RTDB Configuration Sync', 'Read by the ESP32 every second; live readings sent once per second while the view is open'],
     ['Updated System Behavior', 'No re-flashing required; changes apply live']],
   [['User Authentication & Role Data', 'User credentials & roles (Admin / Worker / Viewer)'],
@@ -392,7 +392,7 @@ const fig39 = () => ipo([
   [['Audit log search &\ncategory filter', 'Keyword query; tabs\nAll / Alerts / System /\nErrors'],
     ['Filter logs/ node,\nhighlight matches', 'Regex-safe highlight, sort\nby timestamp desc'],
     ['Filtered audit log with\nhighlighted terms', 'Paginated list, clear-all\nfor admin role only']],
-  [['Admin configuration\n& settings input', 'Shared and per-tank thresholds; night watch & tanks to watch; Pump System & pump mode; calibration & capacity of the selected tank; maintenance mode (all or one tank)'],
+  [['Admin configuration\n& settings input', 'Shared and per-tank thresholds; night watch & tanks to watch; Pump System, pump mode & dry-run guard per tank; calibration & capacity of the selected tank; maintenance mode (all or one tank)'],
     ['Validate input, write\nto config/ & tanks/', 'updateConfig /\nupdateTank RTDB write,\ntoast confirm'],
     ['Updated system\nconfig & calibration\nsettings', 'Changes apply live,\nESP32 picks up on poll']],
   [['Live calibration view', 'Start or +10 min for one tank (30 min at most)'],
@@ -455,6 +455,7 @@ function fig310() {
   uc('sel', CX, row(3), 'Select Tank', 'green');
   uc('live', CX, row(4), 'View Live\nSensor Readings', 'green');
   uc('own', CX, row(1), 'Set Own\nThresholds\nper Tank', 'green');
+  uc('pdg', CX, row(5), 'Set Dry-Run\nGuard per Tank', 'green');
   uc('tmn', CX, row(6), 'Set Tank\nMaintenance', 'green');
   uc('twt', CX, row(7), 'Choose Tanks\nto Watch', 'green');
   uc('pa', CX, row(11), 'View Predictive\nAnalytics', 'green');
@@ -491,7 +492,7 @@ function fig310() {
   rel('cal', 'sel', 'include'); rel('live', 'cal', 'extend');
   rel('vrd', 'pa', 'include');
   for (const id of ['add', 'onl', 'act']) rel(id, 'mua', 'extend');
-  rel('own', 'setwl', 'extend'); rel('tmn', 'pdm', 'extend'); rel('twt', 'nw', 'extend');
+  rel('own', 'setwl', 'extend'); rel('tmn', 'pdm', 'extend'); rel('pdg', 'pdm', 'extend'); rel('twt', 'nw', 'extend');
   rel('gar', 'vrd', 'include'); rel('gar', 'fd', 'include'); rel('exp', 'gar', 'extend');
   rel('vd', 'mtt', 'include'); rel('mtt', 'vdd', 'include'); rel('pump', 'mtt', 'extend');
   rel('pd', 'mtt', 'include'); rel('pd', 'fd', 'include');
@@ -703,10 +704,10 @@ function figDataModel1() {
 }
 
 function figDataModel2() {
-  const { W, COL, RT } = DM, H = 2230;
+  const { W, COL, RT } = DM, H = 2302;
   const k = dmKit();
   let x = COL[0];
-  const tnkEnd = k.tbl(x, 30, 'TANKS', 'tanks/{tankId}', ['ESP32 (live readings, pumpFault), Admin (setup,', 'calibration, capacity, thresholds, maintenance),', 'Worker (pumpOn), Alert Service (controllerOffline)'], [
+  const tnkEnd = k.tbl(x, 30, 'TANKS', 'tanks/{tankId}', ['ESP32 (live readings, pumpFault), Admin (setup,', 'calibration, capacity, thresholds, maintenance,', 'pump guard), Worker (pumpOn), Alert Service', '(controllerOffline)'], [
     ['id ("1" to "999")', 'STRING'], ['name', 'STRING'], ['location', 'STRING'], ['enabled', 'BOOLEAN'], ['assignedWorker (user UID)', 'STRING'],
     ['waterLevel (%)', 'NUMBER'], ['waterHeight (m)', 'NUMBER'], ['phLevel', 'NUMBER'], ['status (safe|warning|danger|offline)', 'STRING'],
     ['lowLevelAlert', 'STRING'], ['highLevelAlert', 'STRING'], ['phAlert', 'STRING'], ['pumpOn (state and command)', 'BOOLEAN'],
@@ -716,7 +717,8 @@ function figDataModel2() {
     ['phSlope', 'NUMBER'], ['phOffset', 'NUMBER'], ['rssi (dBm)', 'NUMBER'], ['wifiConnected', 'BOOLEAN'], ['ethConnected', 'BOOLEAN'],
     ['firebaseConnected', 'BOOLEAN'], ['controllerOffline', 'BOOLEAN'], ['calibrationUntil (max 30 min ahead)', 'TIMESTAMP'],
     ['calibrationLive (V, m, %, pH V)', 'OBJECT'], ['thresholds (own low, overflow, pH)', 'OBJECT'],
-    ['maintenanceMode (this tank)', 'BOOLEAN'], ['pumpFault (no-rise | max-run)', 'STRING'], ['lastUpdate', 'TIMESTAMP']]);
+    ['maintenanceMode (this tank)', 'BOOLEAN'], ['pumpFault (no-rise | max-run)', 'STRING'],
+    ['pumpGuard (own dry-run guard limits)', 'OBJECT'], ['lastUpdate', 'TIMESTAMP']]);
   k.tbl(x, tnkEnd + 40, 'HISTORY', 'history/tanks/{tankId}/{pushKey}', 'ESP32, one sample every 10 minutes', [
     ['waterLevel', 'NUMBER'], ['waterHeight', 'NUMBER'], ['phLevel', 'NUMBER'], ['pumpOn', 'BOOLEAN'],
     ['levelSensorOk, phSensorOk', 'BOOLEAN'], ['timestamp (indexed)', 'TIMESTAMP']]);
