@@ -84,7 +84,9 @@ This is the one current list. `docs/Code_Cleanup.md` is fully done, and the "Sti
   Calibration → Level calibration table, `docs/Level_Sensor_Zero_Span_Calibration.md` D2) and Save; (5) check the Logs
   for "Level calibration: using the N-point table"; (6) re-test level accuracy at the 9 depths (10–90 cm) against
   the steel tape. Paper changes: `thesis-review/paper-changes-2026-11-24.md` (local).
-- [ ] **B5 Upload the firmware of 25 Nov 2026 to Tank 1** (the dry-run pump fault is kept in flash across restarts and
+- [x] **B5 Upload the firmware of 25 Nov 2026 to Tank 1** *Done 2026-12-04:* the team uploaded the current sketch
+  (`backend/firmware/esp32_firmware/`, `6c21c3e`) and the rules were deployed the same day; the unplug test below is
+  still to repeat. (The dry-run pump fault is kept in flash across restarts and
   power cuts; the level voltage fault limit is 0.20 V instead of 0.30 V). Use **ESP32 Arduino core 3.3.12** (Boards
   Manager): core 4.0.0 stops the build on Windows when the user folder name has a space (its `configure_link_libs.cmd`
   hook) and fills 97 % of flash (91 % on 3.3.12). After uploading, repeat the unplug test

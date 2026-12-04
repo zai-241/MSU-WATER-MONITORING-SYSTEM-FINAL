@@ -120,5 +120,5 @@ Device role: one account per ESP32, writes only its own tank.
 - Firebase certificate check on the ESP32: **not done** (`setInsecure()`; traffic still encrypted).
 - Push notifications go to every registered device, not filtered by role or tank.
 - Orange Pi or any second controller: **not used**.
-- Firmware with the 0.20 V limit and the stored dry-run fault (`d1c4af6`): committed; on 25 Nov it was not yet uploaded to Tank 1 and the 0.20 V database rules were not deployed (**to confirm**).
+- Firmware with the 0.20 V limit and the stored dry-run fault (`d1c4af6`): uploaded to the Tank 1 ESP32 by 4 Dec 2026 (as the tabs of `6c21c3e`), and the database rules deployed on 4 Dec 2026 (tracker MI-03, closed). The unplug test has not been repeated on this firmware yet.
 - `docs/SRS.md` and `docs/System_Overview.md` still show some old values (e.g. 0.05 V level limit); the code above wins.
