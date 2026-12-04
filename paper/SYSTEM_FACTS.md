@@ -47,7 +47,7 @@ Update it in the same commit as any change to firmware, rules, worker, web app o
 | Alert Service (worker) | Node.js + TypeScript (`tsx`), `firebase-admin` 13; on Render free Web Service, kept awake by UptimeRobot and cron-job.org | `backend/worker/` |
 | Push | Firebase Cloud Messaging (FCM), sent by the Alert Service | `backend/worker/src/index.ts:226` |
 | Android app | Capacitor 8 (`com.watersystem.msu`) wrapping the hosted web app; push, filesystem, share, splash plugins; sideloaded APK, no Play Store; no iOS app | `mobile/`, `capacitor.config.ts` |
-| Tests | Vitest: 42 files, **326 tests**, all passing (run 4 Dec 2026; 309 on 26 Nov 2026, +17 for the per-tank dry-run guard) | `frontend/src/test/` |
+| Tests | Vitest: 43 files, **333 tests**, all passing (run 4 Dec 2026 at `9525d5c`; 309 on 26 Nov 2026, 326 after the per-tank dry-run guard, +7 for the firmware tab checks) | `frontend/src/test/` |
 | Cost | Free tiers only (no paid Firebase plan, no Play Store fee) | `CLAUDE.md` |
 
 ## 5. Data flow
