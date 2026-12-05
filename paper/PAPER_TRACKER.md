@@ -17,7 +17,7 @@ had been resolved (139 accepted, 7 rejected); none were pending.
 | Ch 1 Introduction | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
 | Ch 2 Review of Related Literature and Systems | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
 | Ch 3 Methodology | 👤 Waiting on Us | ✅ (defaults unchanged) | ✅ | 2 (M-06 per-tank dry-run guard, M-07 test count) | 2026-12-04 |
-| Ch 4 Results and Discussion | 👤 Waiting on Us | ✅ | ✅ | 1 (D-01 pH test date) | 2026-11-26 |
+| Ch 4 Results and Discussion | 👤 Waiting on Us | ✅ | ✅ | 2 (D-01 pH test date; M-08 night watch test, needs D-03, D-04) | 2026-12-06 |
 | Ch 5 Summary, Conclusion, Recommendations | 👤 Waiting on Us | ✅ | ✅ | 1 (M-04, after D-01) | 2026-11-26 |
 | References | ✅ Done | n/a | ✅ (every citation listed, every entry cited) | 0 | 2026-11-26 |
 | Appendices | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
@@ -81,6 +81,61 @@ Records in `thesis-review/final-check-2026-11-25.md` and `thesis-review/paper-re
 | M-06 | Ch 3 (pump rules / dry-run guard) and Ch 1, 1.4 Scope (wherever "3 % in 10 min, 60 min" appears; find the paragraphs in a fresh export) | The dry-run guard stops the pump if the level has not risen 3 % in 10 min, or after 60 min | Still the defaults, but since 4 Dec 2026 an admin can set them per tank in the Admin Panel (`tanks/{id}/pumpGuard`) | Proposed: after the sentence with "3 % in 10 min … 60 min" add "These are default values; an administrator can set different values for each tank in the Admin Panel to suit its pump and size." | Proposed, waiting for team approval |
 | M-07 | Ch 3, test suite count | "309 tests" | `npm test` on 4 Dec 2026: 42 files, 326 tests, all passing | "309 tests" → "326 tests" (only if this change is kept before the defense) | Proposed, waiting for team approval |
 | M-05 | List of Figures [p151–p189] | Figure 3.1 "Agile Methodology Cycle…"; 3.12 "Entity-Relationship Diagram (ERD)"; 3.13–3.16 shifted by one | Captions: 3.1 "Iterative and Incremental Agile Methodology Cycle…"; 3.12 Data Model…; 3.13 Data Model of the Realtime Database…; 3.14 Architectural Design; 3.15 Network Design Topology; there is no 3.16 | ✅ Done: plain table accepted 26 Nov 2026; all 36 entries match the captions (verified) |
+| M-08 | Ch 4, new 4.2.1.6 after 4.2.1.5; 4.2.1 opening paragraph (test dates); Tables 4.7–4.12 renumbered | Night watch is described in 4.1.3, but no test of it is reported | Night Watch test on the drum, nights of 1 to 5 December 2026 (`docs/Night_Watch_Test_2026-12.md`) | Proposed: new subsection and Table 4.7, see C.1 below. Needs D-03 and D-04 first | Proposed, waiting for team approval |
+
+### C.1 Draft for M-08: Chapter 4, Night Watch test
+
+Style follows 4.2.1.5 (past tense, "the researchers"). Text in `[NEEDS DATA: …]` stays as a placeholder until the
+team supplies it (D-03, D-04). Numbers: % = water height / 0.90 m; litres = % × 200 L.
+
+**(a) 4.2.1, opening paragraph.** After "…and the Ethernet failover test was conducted on November 17, 2026." add:
+
+> The night watch test was conducted over five nights, from December 1 to December 6, 2026.
+
+**(b) New subsection after 4.2.1.5 (after the paragraph that ends "…were added in response."):**
+
+> **4.2.1.6 Night Watch (Leak and Open-Faucet Detection) Test**
+>
+> To evaluate the night watch described in Section 4.1.3, the researchers recorded the water height of the Tank 1
+> drum model over five nights, from December 1 to December 6, 2026, with the default settings (a window of 10 PM to
+> 3 AM, a fast-drop limit of 5% within 30 minutes, and a slow-drop limit of 3% over the whole window). The water
+> height was read manually at 9 PM and then about every hour until 3 AM, with additional readings during the fast
+> drop on the first night. The pump was off during every window. [NEEDS DATA: how the water loss was produced on
+> each night, for example the drum faucet fully opened on Night 1 and left dripping on Nights 4 and 5, and nothing
+> opened on Nights 2 and 3.] Each night was compared with the night watch limits, and the alerts shown on the
+> dashboard were recorded. Readings taken before 10 PM were not counted, as in the system.
+>
+> ***Table 4.7:*** *Night Watch Test Results on the Tank 1 Drum Model (December 1–6, 2026)*
+>
+> | Night | Water height, 10 PM → 3 AM | Largest drop within 30 minutes | Total drop over the window | Expected result | Alert shown on the dashboard |
+> |---|---|---|---|---|---|
+> | 1 (Dec 1–2) | 0.90 m → 0.37 m | 17.8% (0.60 m to 0.44 m, 11:30–11:45 PM) | 58.9% (about 118 liters) | Possible Leak or Open Faucet | [NEEDS DATA] |
+> | 2 (Dec 2–3) | 0.91 m → 0.91 m | 0% | 0% | No alert | [NEEDS DATA] |
+> | 3 (Dec 3–4) | 0.87 m → 0.87 m | 0% | 0% | No alert | [NEEDS DATA] |
+> | 4 (Dec 4–5) | 0.74 m → 0.68 m | at most 2.2% per hour | 6.7% (about 13 liters) | Possible Slow Leak at 3 AM | [NEEDS DATA] |
+> | 5 (Dec 5–6) | 0.89 m → 0.83 m | at most 2.2% per hour | 6.7% (about 13 liters) | Possible Slow Leak at 3 AM | [NEEDS DATA] |
+>
+> As shown in Table 4.7, the water level fell quickly on the first night: from 0.90 m at 10 PM to 0.37 m at 11:55 PM,
+> a loss of 58.9% (about 118 liters). Between 11:30 and 11:45 PM alone it fell by 17.8%, well above the 5% fast-drop
+> limit, so this night called for a "Possible Leak or Open Faucet" alert. [NEEDS DATA: the time the alert appeared on
+> the dashboard.] The level then held at 0.37 m until 3 AM, so the alert was expected to clear as "Night Water Loss
+> Stopped." On the second and third nights the level did not change, and no night alert was expected. [NEEDS DATA:
+> confirm that no night alert was raised on these nights.] On the fourth and fifth nights the level fell slowly, by
+> 0.01 to 0.02 m per hour, which stayed below the fast-drop limit, but the total loss over the window was 6.7% (about
+> 13 liters), above the 3% slow-drop limit, so a "Possible Slow Leak" warning was expected when each window ended at
+> 3 AM. [NEEDS DATA: confirm that the warning appeared at 3 AM on both nights.] Because the manual readings were taken
+> about once an hour, the exact time when a fast drop first exceeded 5% within 30 minutes could not be determined, and
+> the water height was read to the nearest centimeter (about 1.1% of the drum height). On the 200-liter drum, the 3%
+> slow-drop limit corresponds to about 6 liters, so a smaller loss over a night would not be detected.
+
+**Renumbering if (b) is accepted:** Tables 4.7–4.12 in 4.2.2 become 4.8–4.13, with every "Table 4.x" reference in
+4.2.2 and the List of Tables. If the team prefers no renumbering, the table can go without a number and the text can
+say "as shown below".
+
+**Cross-chapter chain:** objective (1.3 "night-time leak and open-faucet alerts") → feature (4.1.3 Night Watch) →
+result (new 4.2.1.6) → conclusion (5.2 already mentions the night-time alerts; once D-03 is in, add one sentence with
+the result there and in 5.1). Ch 3 (3.6) has no night watch test procedure; the first sentences of (b) describe it,
+so a separate Ch 3 change is optional.
 
 ## D. Manual Intervention Needed (with solutions)
 
@@ -97,6 +152,8 @@ Records in `thesis-review/final-check-2026-11-25.md` and `thesis-review/paper-re
 |---|---|---|---|---|---|
 | D-01 | Ch 4, 4.2.1 [p1092] | Date of the pH accuracy test | From the pH test record sheet (`thesis-review/pH_Sensor_Test_Record.xlsx`) or the team's notes / photo timestamps | Replace the placeholder; then remove the phrase in M-04 | `[NEEDS DATA: date of the pH accuracy test]` (already in the Doc) |
 | D-02 | Appendix A, question 16 [p1807–p1808] | The real answer to "Do you think students, faculty, and staff should also have limited access to water supply information…" (it was a copy of the answer to question 17) | Supplied by the team on 26 Nov 2026 | ✅ Done: accepted in the Doc 26 Nov 2026 (verified; the copied text is gone) | none |
+| D-03 | Ch 4, new 4.2.1.6 (M-08) | Whether the dashboard showed each night's alert, and when (Night 1 "Possible Leak or Open Faucet" and "Night Water Loss Stopped"; Nights 4 and 5 "Possible Slow Leak" at 3 AM; none on Nights 2 and 3) | In Logs, look for `NIGHT_WATER_LOSS` / `NIGHT_SLOW_LEAK` entries of Tank 1 on those nights (the worker writes one when it raises the alert), or `alert-1-nightDrain` / `alert-1-nightLeak` in Notifications (not the test records entered on 6 Dec, which start with "Test record"), or screenshots and phone push times from those nights | Table 4.7 last column and the paragraph after it | `[NEEDS DATA]` in C.1 |
+| D-04 | Ch 4, new 4.2.1.6 (M-08) | How the water loss was made each night (faucet opened, drip, nothing), and confirmation that every reading in `Night_Watch_5_Nights.xlsx` was measured. The sheet already had the Night 5 reading for 3:00 AM on 6 Dec when it was shared at about 2:40 AM on 6 Dec; if "Night 5: December 5" means the night that ended on 5 Dec, all five dates shift one day earlier | From the team's test notes or photos | Procedure sentence in C.1 (b); dates in (a), (b) and Table 4.7 | `[NEEDS DATA]` in C.1 |
 
 ## F. Sources Needed / Verified
 
@@ -129,5 +186,6 @@ All 37 references were checked on 26 Nov 2026. ✅ = DOI registered or URL loads
 | 2026-12-04 | `6c21c3e` firmware split into numbered tabs (`a01_pins.ino` … `a10_tasks_setup.ino`), no behavior change | none | Firmware line references in `SYSTEM_FACTS.md` and the Code Defense Guide moved to the new tab:line |
 | 2026-12-04 | (no code change) MI-03 closed | none | Firmware uploaded to the Tank 1 ESP32 by the team; rules deployed 4 Dec. The board now runs what the paper describes (0.20 V limit, dry-run fault kept in flash) |
 | 2026-12-06 | Night Watch test, 1–5 Dec 2026, on the drum (`docs/Night_Watch_Test_2026-12.md`); `npm run worker:night-test` puts the results into `/logs` and `/notifications` as test records | Ch 4 results (night watch), Ch 5 conclusions | No system behavior change. Night 1 open faucet → "Possible Leak or Open Faucet"; Nights 2–3 no alert; Nights 4–5 "Possible Slow Leak" (6.7 %). Wording for Ch 4 to be agreed in chat before a suggestion |
+| 2026-12-06 | (paper only) M-08 drafted: Ch 4 4.2.1.6 Night Watch test and Table 4.7 (C.1) | Ch 4 4.2.1, new 4.2.1.6, Table numbers 4.7–4.12 | Waiting for team approval and D-03, D-04 |
 | 2026-11-26 | (paper only) MI-02 checked | Ch 3 figures | Figures 3.7, 3.8, 3.9, 3.13, 3.14 in the Doc are already the redrawn versions from `b50ce69` |
 | 2026-11-26 | (paper only) List of Figures table accepted | Front matter | Verified in the Doc; column widths and page numbers still to do |
