@@ -33,7 +33,7 @@ npm run worker:night-test -- --remove  # delete them again
 
 - `/logs`: one entry per night (Logs page and Reports, Tank 1), action "Night Watch Test - <result>",
   level CRITICAL / WARNING / INFO, time = 3 AM at the end of the night.
-- `/notifications`: Nights 1, 4 and 5, titled "<alert> (Night Watch Test, Night N)", type danger / warning,
+- `/notifications`: Nights 1, 4 and 5, titled with the alert name, type danger / warning,
   `source: "night-watch-test"`, written already resolved (shown under the "Resolved" filter), so no alarm
   sounds and no push notification is sent.
 - Every entry says "Test record" and is performed by "Night Watch Test (entered from test sheet)", so

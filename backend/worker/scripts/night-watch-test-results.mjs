@@ -139,7 +139,7 @@ function evaluate({ night, date, readings }) {
     const at = fast ? fast.at : windowEnd;
     notification = {
       id: `${key}-${fast ? 'nightDrain' : 'nightLeak'}`,
-      title: `${result} (Night Watch Test, Night ${night})`,
+      title: result,
       message: `Test record, ${label}: ${summary}`,
       type: fast ? 'danger' : 'warning',
       timestamp: at,
