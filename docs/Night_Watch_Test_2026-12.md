@@ -6,6 +6,9 @@ with the default settings (`docs/Methodology.md` 4.3): window 10 PM to 3 AM Phil
 "Possible Leak or Open Faucet" for a 5 % drop within 30 min, "Possible Slow Leak" for 3 % in total
 over the window. The 9 PM readings are before the window and are not counted. % = height / 0.90 m.
 
+How the water loss was made (confirmed by the team, 6 Dec 2026): Night 1 the drum faucet fully opened,
+Nights 4 and 5 the faucet left dripping, Nights 2 and 3 nothing opened. The pump was off in every window.
+
 | Night | Window | Height 10 PM → 3 AM | Largest drop within 30 min | Total drop in window | Result |
 |---|---|---|---|---|---|
 | 1 | Dec 1, 10 PM – Dec 2, 3 AM | 0.90 → 0.37 m | 17.8 % (0.60 → 0.44 m, 11:30–11:45 PM) | 58.9 % (about 118 L) | **Possible Leak or Open Faucet** (danger) at 11:45 PM; level held at 0.37 m from 11:55 PM (water loss stopped) |
