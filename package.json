@@ -16,6 +16,7 @@
     "cap:open": "cd mobile && npx cap open android",
     "worker": "npm --prefix backend/worker start",
     "worker:check": "npm --prefix backend/worker run check",
+    "worker:night-test": "npm --prefix backend/worker run night-test --",
     "typecheck": "tsc --noEmit -p frontend/tsconfig.app.json",
     "worker:install": "cd backend/worker && npm install",
     "worker:setup": "npm run worker:install && npm run worker:check",

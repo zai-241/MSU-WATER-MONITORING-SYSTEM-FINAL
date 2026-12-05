@@ -8,6 +8,7 @@
   "scripts": {
     "start": "tsx src/index.ts",
     "check": "tsx src/index.ts --check",
+    "night-test": "node scripts/night-watch-test-results.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

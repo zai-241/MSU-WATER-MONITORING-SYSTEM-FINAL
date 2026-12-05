@@ -147,6 +147,7 @@ npm run lint
 npm run deploy:hosting # build + deploy web (also updates the APK's content); stops if frontend/.env has no VITE_FCM_VAPID_KEY (browser push)
 npm run cap:sync       # copy build into mobile/android before an APK build
 npm run worker:check   # verify worker credentials and DB access
+npm run worker:night-test # Night Watch test 1-5 Dec 2026 into /logs + /notifications (preview; add -- --write)
 ```
 
 ## Secrets (never commit)

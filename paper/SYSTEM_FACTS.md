@@ -84,6 +84,7 @@ The pump decision runs on the ESP32, not in the cloud.
 | Level formula | depth from calibration, clamped to 0…tank height; % = depth ÷ tank height × 100 | `a03_calibration.ino:170` (`levelHeightFromVoltage()`), `a04_sensors.ino:337` (`processLevelSensor()`) |
 | pH formula | pH = 7.0 + (V_neutral − V_raw) / slope + offset (defaults 2.50 V, 0.18 V/pH) | `a04_sensors.ino:197` |
 | Night watch | 10 PM–3 AM Philippine time (UTC+8); 5 % drop in 30 min → "Possible Leak or Open Faucet" (danger, push); 3 % total → "Possible Slow Leak" (warning) | `alertEngine.ts evaluateNight()` |
+| Night watch test (drum, 1–5 Dec 2026) | Night 1: 17.8 % in 15 min (58.9 % in total) → Possible Leak or Open Faucet; Nights 2–3: 0 % → no alert; Nights 4–5: 6.7 % in total, no 5 %/30 min drop → Possible Slow Leak | `docs/Night_Watch_Test_2026-12.md` |
 | Network failover | Ethernet → Wi-Fi on unplug or 3 failed/slow (> 4 s) polls; Ethernet retried every 60 s; Wi-Fi re-joined if no reply in 10 s | `a08_network.ino:46-48,81,84` |
 | Self-restart | no cloud contact for 3 min (doubles to 24 min max), never while pump is ON; ESP32 watchdog 30 s | `a02_timing.ino:13`, `a08_network.ino:114-115` |
 | Data retention | 90 days | `worker/src/index.ts:64` |
