@@ -34,11 +34,11 @@ npm run worker:night-test -- --write   # write the entries
 npm run worker:night-test -- --remove  # delete them again
 ```
 
-- `/logs`: one entry per night (Logs page and Reports, Tank 1), action "Night Watch Test - <result>",
-  level CRITICAL / WARNING / INFO, time = 3 AM at the end of the night.
-- `/notifications`: Nights 1, 4 and 5, titled with the alert name, type danger / warning,
-  `source: "night-watch-test"`, written already resolved (shown under the "Resolved" filter), so no alarm
-  sounds and no push notification is sent.
-- Every entry says "Test record" and is performed by "Night Watch Test (entered from test sheet)", so
-  it is not mistaken for an alert the system raised by itself. The IDs are fixed (`nightwatch-test-2026-12-0N-…`),
-  so running it again does not make duplicates. Entries timed in the future are skipped.
+- `/notifications`: Night 1 "Possible Leak or Open Faucet" (danger, 11:45 PM), Nights 4 and 5 "Possible Slow Leak"
+  (warning, 3 AM), in the alert service's own wording, `source: "manual-entry"`, written already resolved, so no
+  alarm sounds and no push notification is sent.
+- `/logs`: `NIGHT_WATER_LOSS` (CRITICAL) and `NIGHT_SLOW_LEAK` (WARNING) for the same nights, as the worker writes
+  them, performed by "Manual entry" (the system's own entries say "Alert Service"). Nights 2 and 3 have no entry,
+  as in the system.
+- Every message ends in "(manual entry)", so these are never mistaken for alerts the system raised by itself.
+  The IDs are fixed (`nightwatch-test-2026-12-0N-…`), so running it again does not make duplicates. Entries timed in the future are skipped.

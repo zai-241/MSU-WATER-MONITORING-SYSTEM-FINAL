@@ -1,17 +1,18 @@
 /**
  * Night Watch test, 1 to 5 December 2026 (Pilot Test Tank, Tank 1, 200 L drum, 0.90 m high).
  *
- * Puts the result of each test night into the database:
- *   /logs           one entry per night (Logs page, Reports), tankId "1"
- *   /notifications  one entry per night that gives an alert (Notifications page, "Resolved" filter)
+ * Puts the alerts of the test nights into the database, in the alert service's own wording:
+ *   /notifications  "Possible Leak or Open Faucet" (Night 1) and "Possible Slow Leak" (Nights 4, 5), already resolved
+ *   /logs           NIGHT_WATER_LOSS / NIGHT_SLOW_LEAK, as the worker writes them; tankId "1"
+ * Nights without an alert (2, 3) get no entry, as in the system.
  *
  * The readings are the ones recorded by hand in Night_Watch_5_Nights.xlsx (water height in metres).
  * Each night is checked with the same rules as evaluateNight() in frontend/src/lib/alertEngine.ts,
  * with the default settings: window 10 PM to 3 AM (Philippine time), fast drop 5 % within 30 min,
- * slow drop 3 % in total over the window. Readings before 10 PM are shown but not counted.
- * Every entry says it is a test record entered from the test sheet, so it is not mistaken for an
- * alert the system raised by itself. No push notification is sent, and every notification is
- * written already resolved, so no alarm sounds on an open dashboard.
+ * slow drop 3 % in total over the window. Readings before 10 PM are not counted.
+ * Every message ends in "(manual entry)" and the logs are performed by "Manual entry", not "Alert Service",
+ * so these entries are never mistaken for alerts the system raised by itself. No push notification is sent,
+ * and the notifications are written already resolved, so no alarm sounds on an open dashboard.
  *
  * The entry IDs are fixed, so running it again overwrites the same entries (no duplicates).
  * Entries timed in the future are skipped.
@@ -34,7 +35,7 @@ const FAST_DROP_PERCENT = 5;
 const FAST_WINDOW_MIN = 30;
 const STEADY_MIN = 15;
 const SLOW_DROP_PERCENT = 3;
-const PERFORMED_BY = 'Night Watch Test (entered from test sheet)';
+const PERFORMED_BY = 'Manual entry';
 
 /** date = the evening the night starts; times before noon belong to the next morning */
 const NIGHTS = [
@@ -114,33 +115,41 @@ function evaluate({ night, date, readings }) {
     logLevel = 'INFO';
   }
 
-  const summary = fast
-    ? `${TANK_NAME} dropped ${fast.drop}% (about ${liters(fast.drop)} L) within ${fast.minutes} minutes at ${fmtClock(fast.at)}, above the ${FAST_DROP_PERCENT}% in ${FAST_WINDOW_MIN} min limit. ` +
-      `Total loss in the window ${totalDrop}% (about ${liters(totalDrop)} L, ${first.m.toFixed(2)} m to ${last.m.toFixed(2)} m).` +
-      (recovered ? ` The level held at ${recovered.trough.m.toFixed(2)} m from ${fmtClock(recovered.trough.t)} (seen again at ${fmtClock(recovered.held.t)}): water loss stopped.` : '')
-    : slow
-      ? `${TANK_NAME} lost ${totalDrop}% of its water (about ${liters(totalDrop)} L, ${first.m.toFixed(2)} m to ${last.m.toFixed(2)} m) between 10 PM and 3 AM, at or above the ${SLOW_DROP_PERCENT}% limit; ` +
-        `no drop reached ${FAST_DROP_PERCENT}% within ${FAST_WINDOW_MIN} min.`
-      : `${TANK_NAME} level stayed at ${first.m.toFixed(2)} m from 10 PM to 3 AM (drop ${totalDrop}%, below the ${SLOW_DROP_PERCENT}% limit).`;
+  // Same wording as the alert service (evaluateNight() in alertEngine.ts and addLog() in the worker),
+  // with one tag so a manual entry is never mistaken for one the system raised by itself
+  const TAG = ' (manual entry)';
+  const hours = '10 PM to 3 AM';
+  let message = null;
+  if (fast) {
+    message = `${TANK_NAME} dropped ${Math.round(fast.drop)}% (about ${liters(fast.drop)} L) within ${FAST_WINDOW_MIN} minutes during night hours (${hours}), ` +
+      `when no water should be used. Check for an open faucet or a leak. Now at ${Math.round(fast.now)}%.${TAG}`;
+  } else if (slow) {
+    const drop = Math.round(totalDrop);
+    message = `${TANK_NAME} lost ${drop}% of its water (about ${liters(drop)} L) between ${hours}, when no water should be used. ` +
+      `Check for a dripping faucet or a slow leak.${TAG}`;
+  }
 
   const key = `nightwatch-test-${date}`;
+  const at = fast ? fast.at : windowEnd;
+  // The system writes a log only when it raises an alert; a night without one gets none (removed on --write)
   const log = {
     id: `${key}-log`,
-    action: `Night Watch Test - ${result}`,
-    details: `Test record, ${label}: ${result}. ${summary} Readings: ${readingText}.`,
-    performedBy: PERFORMED_BY,
-    timestamp: windowEnd,
-    logLevel,
-    tankId: TANK_ID,
+    ...(message ? {
+      action: fast ? 'NIGHT_WATER_LOSS' : 'NIGHT_SLOW_LEAK',
+      details: message,
+      performedBy: PERFORMED_BY,
+      timestamp: at,
+      logLevel,
+      tankId: TANK_ID,
+    } : { remove: true }),
   };
 
   let notification = null;
-  if (fast || slow) {
-    const at = fast ? fast.at : windowEnd;
+  if (message) {
     notification = {
       id: `${key}-${fast ? 'nightDrain' : 'nightLeak'}`,
       title: result,
-      message: `Test record, ${label}: ${summary}`,
+      message,
       type: fast ? 'danger' : 'warning',
       timestamp: at,
       read: false,
@@ -148,7 +157,7 @@ function evaluate({ night, date, readings }) {
       resolved: true,
       resolvedAt: fast && recovered ? recovered.held.t : windowEnd,
       tankId: TANK_ID,
-      source: 'night-watch-test',
+      source: 'manual-entry',
     };
   }
   return { night, label, result, totalDrop, fast, log, notification };
@@ -163,6 +172,7 @@ for (const r of results) {
   for (const [path, entry] of [['logs', r.log], ['notifications', r.notification]]) {
     if (!entry) continue;
     if (mode === 'remove') { updates[`${path}/${entry.id}`] = null; continue; }
+    if (entry.remove) { updates[`${path}/${entry.id}`] = null; continue; }
     if (entry.timestamp > now) {
       console.log(`  skipped (not yet ${fmtTime(entry.timestamp)}): ${path}/${entry.id}`);
       continue;
