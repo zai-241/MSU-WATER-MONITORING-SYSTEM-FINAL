@@ -35,7 +35,14 @@ const input: PredictiveInput = {
 const show = (overrides: Partial<PredictiveInput> = {}) =>
   render(<PredictiveAnalytics report={buildPredictiveReport({ ...input, ...overrides })} lowLevelThreshold={15} rangeLabel="Last 30 Days" />);
 
-describe('Reports: Predictive Analytics panel', () => {
+describe('Reports: Water Usage Analysis and Forecasting panel', () => {
+  it('is titled Water Usage Analysis and Forecasting, not Predictive Analytics', () => {
+    show();
+    const panel = screen.getByTestId('predictive-analytics');
+    expect(panel).toHaveTextContent('Water Usage Analysis and Forecasting');
+    expect(panel).not.toHaveTextContent(/predictive/i);
+  });
+
   it('shows the peak hour, the peak day, today’s forecast, time to low and the pH trend', () => {
     show();
     expect(screen.getByTestId('peak-hours')).toHaveTextContent('8 AM to 9 AM');
@@ -60,7 +67,7 @@ describe('Reports: Predictive Analytics panel', () => {
   });
 });
 
-describe('Exports: predictive analytics', () => {
+describe('Exports: water usage analysis and forecasting', () => {
   const report = buildPredictiveReport(input);
   const data: ReportExportData = {
     currentUser: { username: 'admin' },
@@ -80,10 +87,13 @@ describe('Exports: predictive analytics', () => {
     return rows;
   };
 
-  it('adds a Predictive Analytics sheet to the Excel workbook with the same results as the page', async () => {
-    const sheet = (await buildExcelWorkbook(data)).getWorksheet('Predictive Analytics')!;
+  it('adds a Water Usage and Forecasting sheet to the Excel workbook with the same results as the page', async () => {
+    const workbook = await buildExcelWorkbook(data);
+    expect(workbook.getWorksheet('Predictive Analytics')).toBeUndefined();
+    const sheet = workbook.getWorksheet('Water Usage and Forecasting')!;
     expect(sheet).toBeDefined();
     const rows = rowsOf(sheet);
+    expect(rows[0]).toEqual(['WATER USAGE ANALYSIS AND FORECASTING']);
     expect(rows).toContainEqual(['Peak hours', report.peakHours.value, report.peakHours.detail]);
     expect(rows).toContainEqual(['Peak day', 'Wednesday', report.peakDay.detail]);
     expect(rows).toContainEqual(['Time until 15%', report.timeToLow.value, report.timeToLow.detail]);
@@ -94,12 +104,13 @@ describe('Exports: predictive analytics', () => {
 
   it('leaves the sheet out when there is no predictive report', async () => {
     const workbook = await buildExcelWorkbook({ ...data, predictive: undefined });
-    expect(workbook.getWorksheet('Predictive Analytics')).toBeUndefined();
+    expect(workbook.getWorksheet('Water Usage and Forecasting')).toBeUndefined();
   });
 
-  it('adds a numbered Predictive Analytics section to the PDF and renumbers the later sections', () => {
+  it('adds a numbered Water Usage Analysis and Forecasting section to the PDF and renumbers the later sections', () => {
     const text = buildPdfDocument(data).output();
-    expect(text).toContain('3. Predictive Analytics');
+    expect(text).toContain('3. Water Usage Analysis and Forecasting');
+    expect(text).not.toContain('Predictive Analytics');
     expect(text).toContain('4. Pump Activity');
     expect(text).toContain('5. System Alarms & Incident Logs');
     expect(text).toContain('8 AM to 9 AM');
@@ -109,11 +120,11 @@ describe('Exports: predictive analytics', () => {
     expect(withoutPump).toContain('4. System Alarms & Incident Logs');
     const withoutPredictive = buildPdfDocument({ ...data, predictive: undefined }).output();
     expect(withoutPredictive).toContain('3. Pump Activity');
-    expect(withoutPredictive).not.toContain('Predictive Analytics');
+    expect(withoutPredictive).not.toContain('Water Usage Analysis and Forecasting');
   });
 });
 
-describe('CSV export: predictive analytics', () => {
+describe('CSV export: water usage analysis and forecasting', () => {
   const report = buildPredictiveReport(input);
   const lines = predictiveCsvLines(report, 15);
 
@@ -137,7 +148,7 @@ describe('CSV export: predictive analytics', () => {
   };
 
   it('adds the forecasts, the 24 hours and the 7 days as titled blocks', () => {
-    expect(lines[0]).toBe('PREDICTIVE ANALYTICS');
+    expect(lines[0]).toBe('WATER USAGE ANALYSIS AND FORECASTING');
     expect(lines).toContain('AVERAGE WATER USE BY HOUR OF THE DAY');
     expect(lines).toContain('AVERAGE WATER USE BY DAY OF THE WEEK');
     const rows = lines.map(parse);
@@ -159,7 +170,7 @@ describe('CSV export: predictive analytics', () => {
   });
 });
 
-describe('Print view: predictive analytics', () => {
+describe('Print view: water usage analysis and forecasting', () => {
   it('starts on a new page and prints tables in place of the charts', () => {
     show();
     expect(screen.getByTestId('predictive-analytics').className).toContain('print:break-before-page');

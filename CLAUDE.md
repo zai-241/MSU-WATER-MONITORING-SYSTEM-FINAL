@@ -126,7 +126,7 @@ copies the Tank 4 sketch (every tab and `secrets.example.h`) to `backend/firmwar
 
 - `frontend/src/lib/alertEngine.ts` is imported by **both** the web app and the worker. Alert rules change here only.
 - `frontend/src/lib/predictive.ts` (web app only) turns the 10-minute history into peak hours, peak day of the week,
-  expected use today, time until the low threshold and the pH trend (Reports → Predictive Analytics, also in the
+  expected use today, time until the low threshold and the pH trend (Reports → Water Usage Analysis and Forecasting, also in the
   Excel sheet, PDF section and CSV blocks via `buildPredictiveReport()`; not on the Dashboard). Philippine time; skips pump-on, fault, gap and glitch intervals. Details: `docs/Methodology.md` 4.4.
 - `frontend/src/lib/levelCalibration.ts` (web app only) is the multi-point level math and validation; the four sketches
   repeat it in C++ (`levelHeightFromVoltage()`, `levelCalProblem()`). Change both together. The Dashboard, Reports and

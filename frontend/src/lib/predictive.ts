@@ -1,6 +1,6 @@
 /**
  * @file predictive.ts
- * @description Predictive analytics from the 10-minute history (/history/tanks/{id}).
+ * @description Water usage analysis and forecasting from the 10-minute history (/history/tanks/{id}).
  * Pure functions, no database access: Reports and the Dashboard pass in the samples.
  *
  * What it predicts, all from averages of past use (no machine learning):
@@ -417,7 +417,7 @@ export interface PredictiveReport {
   phTrend: PredictiveItem;
 }
 
-/** Everything the Predictive Analytics panel and the exports show, as data and ready-made text. */
+/** Everything the Water Usage Analysis and Forecasting panel and the exports show, as data and ready-made text. */
 export function buildPredictiveReport(input: PredictiveInput): PredictiveReport {
   const { samples, capacityLiters, liveLevel, lowLevelThreshold, minPh, maxPh, now, pumpAuto } = input;
   const intervals = usageIntervals(samples);
@@ -491,7 +491,7 @@ export function csvCell(value: string | number | null | undefined): string {
 }
 
 /**
- * The predictive analytics as CSV lines, appended to the telemetry rows of the CSV export:
+ * The water usage analysis and forecasting as CSV lines, appended to the telemetry rows of the CSV export:
  * a titled block each for the forecasts, use by hour and use by day of the week,
  * separated by blank lines. Peak rows say "Yes" in the Peak column.
  */
@@ -499,7 +499,7 @@ export function predictiveCsvLines(p: PredictiveReport, lowLevel: number): strin
   const row = (cells: Array<string | number | null>) => cells.map(csvCell).join(',');
   const peakHours = new Set(p.profile.peakHours.map(h => h.hour));
   return [
-    row(['PREDICTIVE ANALYTICS']),
+    row(['WATER USAGE ANALYSIS AND FORECASTING']),
     row([`${PREDICTIVE_NOTE} Based on ${p.profile.coveredDays} complete day(s).`]),
     row(['Forecast', 'Result', 'Details']),
     ...predictiveSummaryRows(p, lowLevel).map(row),

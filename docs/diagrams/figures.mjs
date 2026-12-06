@@ -355,7 +355,7 @@ const fig38 = () => ipo([
     ['Role-Gated\nDashboard Access', 'Admin / Worker / Viewer\nroutes unlocked based\non assigned role']],
   [['Reports & Historical\nRequests', 'Tank ID, date range\nfilters (7 / 14 / 30 days)'],
     ['Query Logs & Build Datasets', 'Filter RTDB telemetry & diagnostic logs by tank and range; build trend arrays and usage analytics (peak hours, peak day, forecasts)'],
-    ['Interactive Analytics\n& Exportable Reports', 'Recharts trends, predictive analytics, Pump Activity Log & reports (PDF, Excel, CSV)']],
+    ['Interactive Analytics\n& Exportable Reports', 'Recharts trends, water usage analysis & forecasting, Pump Activity Log & reports (PDF, Excel, CSV)']],
   [['Admin Calibration\n& Capacity Input', 'Level calibration table (levelCalPoints) or Vmin/Vmax, tankHeight, phSlope, phOffset, capacityLiters (per tank); live calibration view (calibrationUntil)'],
     ['Update Calibration\nParams in RTDB', 'Admin selects a tank\nand writes parameters\nto tanks/{id} fields'],
     ['Dynamic Sensor\nCalibration', 'ESP32 applies updated calibration on next poll; live readings once per second while the view is open']],
@@ -387,8 +387,8 @@ const fig39 = () => ipo([
     ['Register device &\nshow notification', 'Device token saved in\nuserState/{uid};\ntap opens the alert'],
     ['Alerts even when the\napp is closed', 'System notification on\nWeb & Android']],
   [['Reports request &\ndate range filter', 'Tank selection (any registered tank), 7 / 14 / 30-day range'],
-    ['Query RTDB telemetry,\nbuild chart datasets', 'Recharts time-series charts, hourly/daily aggregation; predictive analytics computed in the browser'],
-    ['Trend charts &\nexportable reports', 'Predictive analytics, Pump Activity Log, problem counts; PDF / Excel / CSV from the Reports page']],
+    ['Query RTDB telemetry,\nbuild chart datasets', 'Recharts time-series charts, hourly/daily aggregation; water usage analysis & forecasting computed in the browser'],
+    ['Trend charts &\nexportable reports', 'Water usage analysis & forecasting, Pump Activity Log, problem counts; PDF / Excel / CSV from the Reports page']],
   [['Audit log search &\ncategory filter', 'Keyword query; tabs\nAll / Alerts / System /\nErrors'],
     ['Filter logs/ node,\nhighlight matches', 'Regex-safe highlight, sort\nby timestamp desc'],
     ['Filtered audit log with\nhighlighted terms', 'Paginated list, clear-all\nfor admin role only']],
@@ -457,7 +457,7 @@ function fig310() {
   uc('own', CX, row(1), 'Set Own\nThresholds\nper Tank', 'green');
   uc('tmn', CX, row(6), 'Set Tank\nMaintenance', 'green');
   uc('twt', CX, row(7), 'Choose Tanks\nto Watch', 'green');
-  uc('pa', CX, row(11), 'View Predictive\nAnalytics', 'green');
+  uc('pa', CX + 40, row(11), 'View Water Usage\nAnalysis &\nForecasting', 'green'); // moved right so the <<include>> label clears both ellipses
   uc('vdd', CX, row(15), 'View\nDashboard Data', 'green');
   uc('pump', CX, row(16), 'Switch Pump');
   uc('pd', SX, row(14), 'Provide\nData');

@@ -104,7 +104,7 @@ Maintenance Mode (system-wide or per tank) pauses a tank's alerts, night watch a
 | Login | ✓ | ✓ | ✓ | `App.tsx:53` |
 | Dashboard (live tank cards, gauges, pump switch) | ✓ | ✓ (pump on assigned tank only, when lock off) | ✓ (read only) | `App.tsx:54`, rules |
 | Notifications (acknowledge) | ✓ | ✓ | view | `App.tsx:58` |
-| Reports (history, charts, Predictive Analytics, Pump Activity Log, Excel/PDF/CSV export) | ✓ | ✓ | – | `App.tsx:55` |
+| Reports (history, charts, Water Usage Analysis and Forecasting, Pump Activity Log, Excel/PDF/CSV export) | ✓ | ✓ | – | `App.tsx:55` |
 | Logs | ✓ | ✓ | – | `App.tsx:57` |
 | Admin Panel: Configuration (thresholds, Pump System, pump mode, lock, maintenance, night watch), calibration (live readings, level table), Tank Assignment, User Management (with online status), Device Accounts | ✓ | – | – | `App.tsx:56`, `pages/admin/` |
 

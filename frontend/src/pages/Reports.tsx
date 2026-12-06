@@ -265,7 +265,7 @@ const Reports = () => {
     if (!selectedTank) return;
     
     if (type === 'csv') {
-      // Predictive analytics after the telemetry rows, as titled blocks
+      // Water usage analysis and forecasting after the telemetry rows, as titled blocks
       const csv = buildReportCsv(
         tableRows,
         capacityLiters,
@@ -290,7 +290,7 @@ const Reports = () => {
     }
   };
 
-  // Predictive analytics for the panel and the exports (recomputed at most once a minute)
+  // Water usage analysis and forecasting for the panel and the exports (recomputed at most once a minute)
   const forecastMinute = Math.floor((Date.now() + serverTimeOffset) / 60_000);
   const liveLevelForForecast = selectedTank
     && !isTankControllerOffline(selectedTank, serverTimeOffset, offlineMs)
@@ -853,7 +853,7 @@ const Reports = () => {
         )}
       </div>
 
-      {/* PREDICTIVE ANALYTICS: peak hours, peak day, expected use, time to low, pH trend */}
+      {/* WATER USAGE ANALYSIS AND FORECASTING: peak hours, peak day, expected use, time to low, pH trend */}
       {selectedTank && !isLoadingHistory && predictiveReport && (
         <PredictiveAnalytics report={predictiveReport} lowLevelThreshold={limits.lowLevelThreshold} rangeLabel={dateRange} />
       )}

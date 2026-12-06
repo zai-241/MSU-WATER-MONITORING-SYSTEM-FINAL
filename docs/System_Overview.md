@@ -211,8 +211,8 @@ then means a leak or an open faucet.
 * **What to do on an alert**: check the faucets at the tank and the outlet valve, then the pipes. The
   alert cannot tell a leak from an open faucet.
 
-### 4.4 Predictive Analytics
-Reports > **Predictive Analytics** (below the charts), for the selected tank and date range:
+### 4.4 Water Usage Analysis and Forecasting
+Reports > **Water Usage Analysis and Forecasting** (below the charts), for the selected tank and date range:
 * **Peak hours** and **Peak day**: when water is used most, with average liters, and bar charts per hour
   and per day of the week (peaks highlighted).
 * **Expected use today**: the average for today's weekday, next to the use so far today.

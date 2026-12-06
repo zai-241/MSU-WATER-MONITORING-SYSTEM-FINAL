@@ -292,10 +292,10 @@ is down), in `evaluateNight()` in `frontend/src/lib/alertEngine.ts`. The firmwar
 the drum faucet slightly, and record the time from opening to the alert; repeat with a slow drip and
 read the 3 AM (end-of-window) warning.
 
-### 4.4 Predictive Analytics (Usage Patterns and Forecasts)
+### 4.4 Water Usage Analysis and Forecasting
 Computed in the web app from the 10-minute history (`frontend/src/lib/predictive.ts`); no firmware
-or database change. Shown in Reports (Predictive Analytics panel, for the selected range), in the Excel export (a
-"Predictive Analytics" sheet) the PDF export (section 3, with the hourly and weekday tables) and the CSV export (titled
+or database change. Shown in Reports (Water Usage Analysis and Forecasting panel, for the selected range), in the Excel export (a
+"Water Usage and Forecasting" sheet) the PDF export (section 3, with the hourly and weekday tables) and the CSV export (titled
 blocks after the telemetry rows, "Yes" in a Peak column) and the print view (on its own page, with tables instead of
 the charts). It is not shown on the Dashboard. The panel and both
 exports use the same `buildPredictiveReport()` result, so their texts match. All hours and days are Philippine

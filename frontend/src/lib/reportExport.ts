@@ -47,7 +47,7 @@ export interface ReportExportData {
   includePump?: boolean;
   /** Configured alert thresholds, shown as the benchmarks in the summary */
   thresholds: { lowLevel: number; overflow: number; minPh: number; maxPh: number };
-  /** Predictive analytics (same object as the Reports panel); omitted = no predictive sheet/section */
+  /** Water usage analysis and forecasting (same object as the Reports panel); omitted = no such sheet/section */
   predictive?: PredictiveReport;
 }
 
@@ -170,11 +170,11 @@ export async function buildExcelWorkbook(data: ReportExportData): Promise<ExcelJ
   });
 
   if (data.predictive) {
-    // PREDICTIVE ANALYTICS SHEET
+    // WATER USAGE ANALYSIS AND FORECASTING SHEET (Excel caps sheet names at 31 characters)
     const p = data.predictive;
-    const sheet = workbook.addWorksheet('Predictive Analytics', { views: [{ showGridLines: true }] });
+    const sheet = workbook.addWorksheet('Water Usage and Forecasting', { views: [{ showGridLines: true }] });
     sheet.columns = [{ width: 24 }, { width: 24 }, { width: 70 }, { width: 14 }];
-    const title = sheet.addRow(['PREDICTIVE ANALYTICS']);
+    const title = sheet.addRow(['WATER USAGE ANALYSIS AND FORECASTING']);
     title.font = { name: 'Segoe UI', size: 14, bold: true, color: { argb: 'FF1E3A8A' } };
     sheet.addRow([`${selectedTank.name}, ${dateRange}, ${p.profile.coveredDays} complete day(s) of history`]);
     sheet.addRow([PREDICTIVE_NOTE]);
@@ -407,7 +407,7 @@ export function buildPdfDocument(data: ReportExportData): jsPDF {
   let section = 3;
 
   if (data.predictive) {
-    // PREDICTIVE ANALYTICS: summary, then use by hour (two columns of 12) and by day
+    // WATER USAGE ANALYSIS AND FORECASTING: summary, then use by hour (two columns of 12) and by day
     const p = data.predictive;
     if (currentY > 200) {
       doc.addPage();
@@ -416,7 +416,7 @@ export function buildPdfDocument(data: ReportExportData): jsPDF {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(12);
     doc.setTextColor(...primaryColor);
-    doc.text(`${section++}. Predictive Analytics`, 14, currentY);
+    doc.text(`${section++}. Water Usage Analysis and Forecasting`, 14, currentY);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.5);
     doc.setTextColor(...grayColor);

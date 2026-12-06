@@ -59,7 +59,7 @@ mindmap
 * **Administrative Access Controls**: Role-Based Access Control (RBAC) separating Administrators, Workers, and Viewers.
 * **Remote Sensor Calibration**: Dynamic tuning of sensor calibration coefficients ($V_{min}$, $V_{max}$, tank height, level offset, $V_{neutral}$, pH slope, pH offset) from the web dashboard without recompiling firmware.
 * **Leak Detection (Night Watch)**: Alerts on water loss between 10 PM and 3 AM, when no water is used (FR-04.5).
-* **Predictive Analytics**: Peak hours, peak day, expected daily use, time until the low level and pH trend from the stored history (FR-04.6).
+* **Water Usage Analysis and Forecasting**: Peak hours, peak day, expected daily use, time until the low level and pH trend from the stored history (FR-04.6).
 * **Historical Reporting**: Automated 10-minute historical telemetry sampling with interactive Recharts visualizations and export to Excel (.xlsx), PDF (.pdf), and CSV (.csv).
 
 ### 2.2 User Classes & Roles

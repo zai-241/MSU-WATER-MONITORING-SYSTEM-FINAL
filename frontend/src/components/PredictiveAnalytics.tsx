@@ -87,7 +87,7 @@ const PrintTables = ({ profile }: { profile: UsageProfile }) => {
 };
 
 /**
- * Predictive analytics panel in Reports: peak hours, peak day of the week, expected use today,
+ * Water Usage Analysis and Forecasting panel in Reports: peak hours, peak day of the week, expected use today,
  * time until the low level, and the pH trend. The numbers and texts come from lib/predictive.ts.
  */
 const PredictiveAnalytics = ({ report, lowLevelThreshold, rangeLabel }: Props) => {
@@ -102,7 +102,7 @@ const PredictiveAnalytics = ({ report, lowLevelThreshold, rangeLabel }: Props) =
       className="bg-card/30 backdrop-blur-md p-6 rounded-xl border border-border/40 shadow-sm print:break-before-page print:bg-white print:backdrop-blur-none print:shadow-none print:border-gray-300 print:p-4 print:text-black"
     >
       <h3 className="text-lg font-bold text-foreground flex items-center gap-2 tracking-tight print:text-black">
-        <Sparkles className="text-amber-500 h-5 w-5" /> Predictive Analytics
+        <Sparkles className="text-amber-500 h-5 w-5" /> Water Usage Analysis and Forecasting
       </h3>
       <p className="text-xs text-muted-foreground mt-0.5 print:text-gray-700">
         Water use is the level drop while the pump is off, from the 10-minute history ({rangeLabel}, {profile.coveredDays} complete day{profile.coveredDays === 1 ? '' : 's'}).
