@@ -12,13 +12,13 @@ had been resolved (139 accepted, 7 rejected); none were pending.
 
 | Chapter | Status | Aligned with System | Aligned with Other Chapters | Open Issues | Last Updated |
 |---|---|---|---|---|---|
-| Front matter (title, TOC, List of Figures/Tables) | 👤 Waiting on Us | ✅ | ✅ (List of Figures entries now match the captions) | 2 (column widths; page numbers + TOC refresh) | 2026-11-26 |
+| Front matter (title, TOC, List of Figures/Tables) | ✅ Done | ✅ | ✅ (all entries match the headings and captions; every page number checked against the layout 6 Dec) | 0 (Roman-numeral pages not checked; signatures MI-04) | 2026-12-06 |
 | Abstract | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
 | Ch 1 Introduction | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
 | Ch 2 Review of Related Literature and Systems | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
-| Ch 3 Methodology | 👤 Waiting on Us | ✅ (defaults unchanged) | ✅ | 2 (M-06 per-tank dry-run guard, M-07 test count) | 2026-12-04 |
-| Ch 4 Results and Discussion | 👤 Waiting on Us | ✅ | ✅ | 2 (D-01 pH test date; M-08 night watch test, needs D-03, D-04) | 2026-12-06 |
-| Ch 5 Summary, Conclusion, Recommendations | 👤 Waiting on Us | ✅ | ✅ | 2 (M-04, after D-01; M-08 night watch sentences suggested) | 2026-12-06 |
+| Ch 3 Methodology | ✅ Done | ✅ (per-tank dry-run guard sentence in; "333 tests" matches `npm test` 6 Dec: 43 files, 333 passing) | ✅ | 0 | 2026-12-06 |
+| Ch 4 Results and Discussion | ✅ Done | ✅ | ✅ | 0 (D-01 placeholder gone; 4.2.1.6 night watch test accepted) | 2026-12-06 |
+| Ch 5 Summary, Conclusion, Recommendations | ✅ Done | ✅ | ✅ | 0 (M-04 phrase gone; night watch sentences accepted) | 2026-12-06 |
 | References | ✅ Done | n/a | ✅ (every citation listed, every entry cited) | 0 | 2026-11-26 |
 | Appendices | ✅ Done | ✅ | ✅ | 0 | 2026-11-26 |
 
@@ -195,5 +195,6 @@ All 37 references were checked on 26 Nov 2026. ✅ = DOI registered or URL loads
 | 2026-12-06 | (paper only) Page numbers shifted by +2 after the new 4.2.1.6 (team: 4.2.2 = p. 101, 4.3 = p. 107), edited directly in the Doc on the team's request: TOC 4.2.2–4.3.3 (101–113), List of Figures 4.1–4.9 (108–115), List of Tables 4.8–4.13 (102–107). The team's shortened List of Tables Table 4.7 title ("…Drum Model") left as is | Front matter | Chapter 5, References and Appendices still show the old pages (Figure 4.9 = 115 now comes after Chapter 5 = 114); waiting for the team's pages for them |
 | 2026-12-06 | (paper only) Figure check: every figure image compared with `docs/diagrams/images/` and the system. Figure 3.15 (Network Design Topology) was the old one ("Drum Model of Reservoir Tank No. 1; Tanks 2–4 Planned"); replaced by the team with the current one ("Pilot Test Tank, 200 L Drum; Other Tanks Planned"), verified in the Doc, same size (6.5 × 4.4 in). All other figures current; 3.7, 3.9, 3.10 and 3.13 in the Doc already show the per-tank dry-run guard, but `docs/diagrams/figures.mjs` does not | Ch 3 3.4.9 Figure 3.15 | `figures.mjs` to be brought in line with the Doc's 3.7, 3.9, 3.10, 3.13 (not done yet) |
 | 2026-12-06 | (paper only) All page numbers checked against the real layout (temporary copies of the Doc, one per chapter group, exported to PDF, then trashed; checked against the team's pages 99, 100, 101, 107) and 39 fixed directly in the Doc: TOC 3.6.2 = 77, 3.6.3 = 78, 4.2.1.3 = 95, 4.2.2.1–4.2.2.4 = 101–104, 4.3.2 = 109, 4.3.3 = 112, Chapter 5 = 115, 5.1 = 115, 5.2 = 117, 5.3 = 118, References = 120, Appendices / A = 123, B = 130, C = 134, D = 136, E = 138, F = 140; List of Figures 4.1–4.9 = 107, 108, 109, 110, 111, 111, 112, 113, 114; List of Tables 3.7 = 77, 4.5 = 97, 4.6 = 98, 4.8–4.13 = 101–106 (corrects part of the +2 shift of the same day). All other entries were already right | Front matter (TOC, List of Figures, List of Tables) | Roman-numeral front-matter pages not checked. Re-check after any edit that moves text |
+| 2026-12-06 | (paper only) Readiness check: no `[NEEDS DATA]` or other placeholder left; M-04, M-06, M-07 (paper now says 333 tests, matching `npm test`), D-01 and M-08 found done in the Doc; List of Figures/Tables column widths already 5.94 / 0.56 in (MI-01 done); pH result 0.18 pH the same in Abstract, Table 4.1 and Ch 5. Status table updated | All | Left before submission: signatures (MI-04), Lifewire link (S-02) in a browser, thesis-code check since the 4 Dec changes, Roman-numeral pages |
 | 2026-11-26 | (paper only) MI-02 checked | Ch 3 figures | Figures 3.7, 3.8, 3.9, 3.13, 3.14 in the Doc are already the redrawn versions from `b50ce69` |
 | 2026-11-26 | (paper only) List of Figures table accepted | Front matter | Verified in the Doc; column widths and page numbers still to do |
