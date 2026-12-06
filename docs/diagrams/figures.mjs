@@ -392,7 +392,7 @@ const fig39 = () => ipo([
   [['Audit log search &\ncategory filter', 'Keyword query; tabs\nAll / Alerts / System /\nErrors'],
     ['Filter logs/ node,\nhighlight matches', 'Regex-safe highlight, sort\nby timestamp desc'],
     ['Filtered audit log with\nhighlighted terms', 'Paginated list, clear-all\nfor admin role only']],
-  [['Admin configuration\n& settings input', 'Shared and per-tank thresholds; night watch & tanks to watch; Pump System & pump mode; calibration & capacity of the selected tank; maintenance mode (all or one tank)'],
+  [['Admin configuration\n& settings input', 'Shared and per-tank thresholds; night watch & tanks to watch; Pump System, pump mode & dry-run guard per tank; calibration & capacity of the selected tank; maintenance mode (all or one tank)'],
     ['Validate input, write\nto config/ & tanks/', 'updateConfig /\nupdateTank RTDB write,\ntoast confirm'],
     ['Updated system\nconfig & calibration\nsettings', 'Changes apply live,\nESP32 picks up on poll']],
   [['Live calibration view', 'Start or +10 min for one tank (30 min at most)'],
@@ -455,6 +455,7 @@ function fig310() {
   uc('sel', CX, row(3), 'Select Tank', 'green');
   uc('live', CX, row(4), 'View Live\nSensor Readings', 'green');
   uc('own', CX, row(1), 'Set Own\nThresholds\nper Tank', 'green');
+  uc('dry', CX, row(5), 'Set Dry-Run\nGuard per Tank', 'green'); // was in the paper's figure but missing here (found 2026-12-06)
   uc('tmn', CX, row(6), 'Set Tank\nMaintenance', 'green');
   uc('twt', CX, row(7), 'Choose Tanks\nto Watch', 'green');
   uc('pa', CX + 40, row(11), 'View Water Usage\nAnalysis &\nForecasting', 'green'); // moved right so the <<include>> label clears both ellipses
@@ -491,7 +492,7 @@ function fig310() {
   rel('cal', 'sel', 'include'); rel('live', 'cal', 'extend');
   rel('vrd', 'pa', 'include');
   for (const id of ['add', 'onl', 'act']) rel(id, 'mua', 'extend');
-  rel('own', 'setwl', 'extend'); rel('tmn', 'pdm', 'extend'); rel('twt', 'nw', 'extend');
+  rel('own', 'setwl', 'extend'); rel('dry', 'pdm', 'extend'); rel('tmn', 'pdm', 'extend'); rel('twt', 'nw', 'extend');
   rel('gar', 'vrd', 'include'); rel('gar', 'fd', 'include'); rel('exp', 'gar', 'extend');
   rel('vd', 'mtt', 'include'); rel('mtt', 'vdd', 'include'); rel('pump', 'mtt', 'extend');
   rel('pd', 'mtt', 'include'); rel('pd', 'fd', 'include');
